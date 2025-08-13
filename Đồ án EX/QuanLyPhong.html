@@ -1,0 +1,948 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Quản lý Khách sạn - Quản lý Phòng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 2rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+      .sidebar-text {
+        display: none;
+      }
+    }
+
+    .room-card {
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .room-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .status-available {
+      color: #2ecc71;
+      font-weight: bold;
+    }
+
+    .status-occupied {
+      color: #e74c3c;
+      font-weight: bold;
+    }
+
+    .status-cleaning {
+      color: #f1c40f;
+      font-weight: bold;
+    }
+
+    .status-maintenance {
+      color: #95a5a6;
+      font-weight: bold;
+    }
+
+    .status-reserved {
+      color: #e67e22;
+      font-weight: bold;
+    }
+
+    .amenity-badge {
+      margin: 2px;
+      font-size: 0.8em;
+    }
+
+    .floor-section {
+      margin-bottom: 30px;
+    }
+
+    .room-image {
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .stats-card {
+      transition: all 0.3s;
+    }
+
+    .stats-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="flex items-center space-x-3 mb-8">
+      <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <i class="fas fa-hotel text-white text-xl"></i>
+      </div>
+      <span class="text-white font-bold text-xl">Hotel Manager</span>
+    </div>
+    <nav class="space-y-4">
+      <a href="QuanLyPhong.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-bed mr-3 w-6"></i>Quản lý Phòng
+      </a>
+      <a href="QuanLyKhachHang.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-users mr-3 w-6"></i>Quản lý Khách hàng
+      </a>
+      <a href="QuanLyCheckIn.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-in-alt mr-3 w-6"></i>Quản lý Check-in
+      </a>
+      <a href="QuanLyCheckOut.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Quản lý Check-out
+      </a>
+      <a href="QuanLyDichVu.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-concierge-bell mr-3 w-6"></i>Quản lý Dịch vụ
+      </a>
+      <a href="LapHoaDon.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-file-invoice mr-3 w-6"></i>Lập Hóa Đơn
+      </a>
+      <hr class="border-gray-600" />
+      <a href="DangNhap.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Đăng xuất
+      </a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    function RoomManager() {
+      const [rooms, setRooms] = React.useState([
+        {
+          id: 'P101',
+          floor: 1,
+          type: 'Standard',
+          status: 'Trống',
+          cleaningStatus: 'Đã dọn',
+          price: 500000,
+          seasonalPrices: {
+            peak: 600000,
+            holiday: 700000
+          },
+          amenities: ['Wi-Fi', 'TV', 'Điều hòa'],
+          lastMaintenance: '2024-01-15',
+          nextMaintenance: '2024-04-15',
+          description: 'Phòng tiêu chuẩn thoải mái với view thành phố',
+          images: ['room1.jpg'],
+          history: []
+        },
+        {
+          id: 'P201',
+          floor: 2,
+          type: 'Deluxe',
+          status: 'Đang sử dụng',
+          cleaningStatus: 'Chưa dọn',
+          price: 800000,
+          seasonalPrices: {
+            peak: 1000000,
+            holiday: 1200000
+          },
+          amenities: ['Wi-Fi', 'TV', 'Điều hòa', 'Minibar', 'Bồn tắm'],
+          lastMaintenance: '2024-02-01',
+          nextMaintenance: '2024-05-01',
+          description: 'Phòng sang trọng với view biển tuyệt đẹp',
+          images: ['room2.jpg'],
+          history: []
+        }
+      ]);
+
+      const [activeView, setActiveView] = React.useState('grid');
+      const [selectedFloor, setSelectedFloor] = React.useState('all');
+      const [selectedType, setSelectedType] = React.useState('all');
+      const [selectedStatus, setSelectedStatus] = React.useState('all');
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const [formData, setFormData] = React.useState({
+        id: '',
+        floor: '',
+        type: 'Standard',
+        status: 'Trống',
+        cleaningStatus: 'Đã dọn',
+        price: '',
+        seasonalPrices: {
+          peak: '',
+          holiday: ''
+        },
+        amenities: [],
+        description: '',
+        images: []
+      });
+      const [isEditing, setIsEditing] = React.useState(false);
+      const [roomToDelete, setRoomToDelete] = React.useState(null);
+
+      const roomTypes = ['Standard', 'Deluxe', 'Suite', 'Family', 'Presidential'];
+      const roomStatuses = ['Trống', 'Đang sử dụng', 'Đang dọn', 'Bảo trì', 'Đã đặt'];
+      const cleaningStatuses = ['Đã dọn', 'Chưa dọn', 'Đang dọn'];
+      const availableAmenities = [
+        'Wi-Fi', 'TV', 'Điều hòa', 'Minibar', 'Bồn tắm', 'Ban công',
+        'Tủ lạnh', 'Két sắt', 'Máy pha cà phê', 'Bàn làm việc'
+      ];
+
+      const floors = [...new Set(rooms.map(room => room.floor))].sort();
+
+      // Stats calculation
+      const stats = {
+        totalRooms: rooms.length,
+        availableRooms: rooms.filter(r => r.status === 'Trống').length,
+        occupiedRooms: rooms.filter(r => r.status === 'Đang sử dụng').length,
+        maintenanceRooms: rooms.filter(r => r.status === 'Bảo trì').length,
+        cleaningNeeded: rooms.filter(r => r.cleaningStatus === 'Chưa dọn').length
+      };
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        if (name.includes('.')) {
+          const [parent, child] = name.split('.');
+          setFormData(prev => ({
+            ...prev,
+            [parent]: {
+              ...prev[parent],
+              [child]: value
+            }
+          }));
+        } else {
+          setFormData(prev => ({
+            ...prev,
+            [name]: value
+          }));
+        }
+      };
+
+      const handleAmenityToggle = (amenity) => {
+        setFormData(prev => ({
+          ...prev,
+          amenities: prev.amenities.includes(amenity)
+            ? prev.amenities.filter(a => a !== amenity)
+            : [...prev.amenities, amenity]
+        }));
+      };
+
+      const handleEditRoom = (room) => {
+        setFormData({
+          ...room,
+          seasonalPrices: {
+            peak: room.seasonalPrices?.peak || '',
+            holiday: room.seasonalPrices?.holiday || ''
+          }
+        });
+        setIsEditing(true);
+      };
+
+      const handleDeleteRoom = (room) => {
+        setRoomToDelete(room);
+      };
+
+      const confirmDeleteRoom = () => {
+        if (roomToDelete) {
+          setRooms(rooms.filter(room => room.id !== roomToDelete.id));
+          setRoomToDelete(null);
+        }
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (isEditing) {
+          // Update existing room
+          setRooms(rooms.map(room => 
+            room.id === formData.id ? { ...formData } : room
+          ));
+        } else {
+          // Add new room
+          setRooms([...rooms, { ...formData }]);
+        }
+        
+        // Reset form
+        setFormData({
+          id: '',
+          floor: '',
+          type: 'Standard',
+          status: 'Trống',
+          cleaningStatus: 'Đã dọn',
+          price: '',
+          seasonalPrices: {
+            peak: '',
+            holiday: ''
+          },
+          amenities: [],
+          description: '',
+          images: []
+        });
+        setIsEditing(false);
+      };
+
+      const filteredRooms = rooms.filter(room => {
+        const matchesFloor = selectedFloor === 'all' || room.floor === parseInt(selectedFloor);
+        const matchesType = selectedType === 'all' || room.type === selectedType;
+        const matchesStatus = selectedStatus === 'all' || room.status === selectedStatus;
+        const matchesSearch = room.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                            room.description.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesFloor && matchesType && matchesStatus && matchesSearch;
+      });
+
+      return (
+        <div className="container-fluid p-4">
+          {/* Stats Section */}
+          <div className="glass-effect rounded-xl p-6 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-80">Tổng số phòng</p>
+                    <h3 className="text-2xl font-bold mt-1">{stats.totalRooms}</h3>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <i className="fas fa-hotel text-xl"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-80">Phòng trống</p>
+                    <h3 className="text-2xl font-bold mt-1">{stats.availableRooms}</h3>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <i className="fas fa-door-open text-xl"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-r from-red-500 to-red-600 rounded-xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-80">Đang sử dụng</p>
+                    <h3 className="text-2xl font-bold mt-1">{stats.occupiedRooms}</h3>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <i className="fas fa-users text-xl"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-80">Cần dọn dẹp</p>
+                    <h3 className="text-2xl font-bold mt-1">{stats.cleaningNeeded}</h3>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <i className="fas fa-broom text-xl"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-r from-gray-500 to-gray-600 rounded-xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm opacity-80">Đang bảo trì</p>
+                    <h3 className="text-2xl font-bold mt-1">{stats.maintenanceRooms}</h3>
+                  </div>
+                  <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+                    <i className="fas fa-wrench text-xl"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Search and Filter Section */}
+          <div className="glass-effect rounded-xl p-6 mb-6">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="flex-1 min-w-[200px]">
+                <div className="relative">
+                  <input
+                    type="text"
+                    className="w-full pl-10 pr-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60"
+                    placeholder="Tìm kiếm phòng..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                  <i className="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-white/60"></i>
+                </div>
+              </div>
+
+              <select
+                className="px-4 py-2 rounded-lg bg-gray-700/30 border border-white/20 text-white"
+                value={selectedFloor}
+                onChange={(e) => setSelectedFloor(e.target.value)}
+                style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}
+              >
+                <option value="all" style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>Tất cả tầng</option>
+                {floors.map(floor => (
+                  <option key={floor} value={floor} style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>Tầng {floor}</option>
+                ))}
+              </select>
+
+              <select
+                className="px-4 py-2 rounded-lg bg-gray-700/30 border border-white/20 text-white"
+                value={selectedType}
+                onChange={(e) => setSelectedType(e.target.value)}
+                style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}
+              >
+                <option value="all" style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>Tất cả loại phòng</option>
+                {roomTypes.map(type => (
+                  <option key={type} value={type} style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>{type}</option>
+                ))}
+              </select>
+
+              <select
+                className="px-4 py-2 rounded-lg bg-gray-700/30 border border-white/20 text-white"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
+                style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}
+              >
+                <option value="all" style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>Tất cả trạng thái</option>
+                {roomStatuses.map(status => (
+                  <option key={status} value={status} style={{ backgroundColor: 'rgba(75, 85, 99, 0.3)' }}>{status}</option>
+                ))}
+              </select>
+
+              <div className="flex items-center gap-2">
+                <button
+                  className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+                    activeView === 'grid'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                  onClick={() => setActiveView('grid')}
+                >
+                  <i className="fas fa-grid-2"></i>
+                  Grid
+                </button>
+                <button
+                  className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
+                    activeView === 'list'
+                      ? 'bg-blue-500 text-white'
+                      : 'bg-white/10 text-white hover:bg-white/20'
+                  }`}
+                  onClick={() => setActiveView('list')}
+                >
+                  <i className="fas fa-list"></i>
+                  List
+                </button>
+              </div>
+
+              <button
+                className="px-4 py-2 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors flex items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#addRoomModal"
+              >
+                <i className="fas fa-plus"></i>
+                Thêm Phòng
+              </button>
+            </div>
+          </div>
+
+          {/* Room Display Section */}
+          <div className="glass-effect rounded-xl p-6">
+            {activeView === 'grid' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredRooms.map(room => (
+                  <div key={room.id} className="bg-white/10 rounded-xl overflow-hidden transition-transform hover:scale-[1.02]">
+                    <div className="relative">
+                      <img
+                        src={room.images[0] || 'placeholder.jpg'}
+                        className="w-full h-48 object-cover"
+                        alt={room.id}
+                      />
+                      <div className="absolute top-4 right-4">
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                          room.status === 'Trống' ? 'bg-green-500/90' :
+                          room.status === 'Đang sử dụng' ? 'bg-red-500/90' :
+                          room.status === 'Đang dọn' ? 'bg-yellow-500/90' :
+                          'bg-gray-500/90'
+                        } text-white`}>
+                          {room.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="p-4">
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h3 className="text-xl font-bold text-white">Phòng {room.id}</h3>
+                          <p className="text-white/60">Tầng {room.floor} • {room.type}</p>
+                        </div>
+                        <h4 className="text-lg font-bold text-white">
+                          {room.price.toLocaleString('vi-VN')}đ
+                          <span className="text-sm font-normal text-white/60">/đêm</span>
+                        </h4>
+                      </div>
+
+                      <p className="text-white/80 mb-4">{room.description}</p>
+
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {room.amenities.map(amenity => (
+                          <span
+                            key={amenity}
+                            className="px-2 py-1 rounded-lg bg-white/10 text-white/80 text-sm"
+                          >
+                            {amenity}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-between items-center">
+                        <span className="text-sm text-white/60">
+                          <i className="fas fa-broom mr-2"></i>
+                          {room.cleaningStatus}
+                        </span>
+                        <div className="flex gap-2">
+                          <button
+                            className="p-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
+                            onClick={() => handleEditRoom(room)}
+                            data-bs-toggle="modal"
+                            data-bs-target="#addRoomModal"
+                          >
+                            <i className="fas fa-edit"></i>
+                          </button>
+                          <button
+                            className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                            onClick={() => handleDeleteRoom(room)}
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteRoomModal"
+                          >
+                            <i className="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="text-white/80 border-b border-white/10">
+                      <th className="px-4 py-3 text-left">Mã phòng</th>
+                      <th className="px-4 py-3 text-left">Tầng</th>
+                      <th className="px-4 py-3 text-left">Loại</th>
+                      <th className="px-4 py-3 text-left">Trạng thái</th>
+                      <th className="px-4 py-3 text-left">Dọn dẹp</th>
+                      <th className="px-4 py-3 text-left">Giá cơ bản</th>
+                      <th className="px-4 py-3 text-left">Tiện nghi</th>
+                      <th className="px-4 py-3 text-center">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredRooms.map(room => (
+                      <tr key={room.id} className="border-b border-white/5 text-white hover:bg-white/5">
+                        <td className="px-4 py-3">{room.id}</td>
+                        <td className="px-4 py-3">{room.floor}</td>
+                        <td className="px-4 py-3">{room.type}</td>
+                        <td className="px-4 py-3">
+                          <span className={`px-2 py-1 rounded-full text-sm ${
+                            room.status === 'Trống' ? 'bg-green-500/20 text-green-400' :
+                            room.status === 'Đang sử dụng' ? 'bg-red-500/20 text-red-400' :
+                            room.status === 'Đang dọn' ? 'bg-yellow-500/20 text-yellow-400' :
+                            'bg-gray-500/20 text-gray-400'
+                          }`}>
+                            {room.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">{room.cleaningStatus}</td>
+                        <td className="px-4 py-3">{room.price.toLocaleString('vi-VN')}đ</td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-wrap gap-1">
+                            {room.amenities.map(amenity => (
+                              <span
+                                key={amenity}
+                                className="px-2 py-1 rounded-lg bg-white/10 text-white/80 text-xs"
+                              >
+                                {amenity}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex justify-center gap-2">
+                            <button
+                              className="p-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30"
+                              onClick={() => handleEditRoom(room)}
+                              data-bs-toggle="modal"
+                              data-bs-target="#addRoomModal"
+                            >
+                              <i className="fas fa-edit"></i>
+                            </button>
+                            <button
+                              className="p-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30"
+                              onClick={() => handleDeleteRoom(room)}
+                              data-bs-toggle="modal"
+                              data-bs-target="#deleteRoomModal"
+                            >
+                              <i className="fas fa-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* Add/Edit Room Modal */}
+          <div className="modal fade" id="addRoomModal" tabIndex="-1">
+            <div className="modal-dialog modal-lg">
+              <div className="modal-content bg-gray-800 text-white">
+                <div className="modal-header border-gray-700">
+                  <h5 className="modal-title">{isEditing ? 'Sửa Phòng' : 'Thêm Phòng Mới'}</h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    onClick={() => {
+                      setFormData({
+                        id: '',
+                        floor: '',
+                        type: 'Standard',
+                        status: 'Trống',
+                        cleaningStatus: 'Đã dọn',
+                        price: '',
+                        seasonalPrices: {
+                          peak: '',
+                          holiday: ''
+                        },
+                        amenities: [],
+                        description: '',
+                        images: []
+                      });
+                      setIsEditing(false);
+                    }}
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Mã phòng</label>
+                        <input
+                          type="text"
+                          name="id"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.id}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+                      
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Tầng</label>
+                        <input
+                          type="number"
+                          name="floor"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.floor}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Loại phòng</label>
+                        <select
+                          name="type"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.type}
+                          onChange={handleInputChange}
+                          required
+                        >
+                          {roomTypes.map(type => (
+                            <option key={type} value={type}>{type}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Trạng thái</label>
+                        <select
+                          name="status"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.status}
+                          onChange={handleInputChange}
+                          required
+                        >
+                          {roomStatuses.map(status => (
+                            <option key={status} value={status}>{status}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Giá cơ bản</label>
+                        <input
+                          type="number"
+                          name="price"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.price}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium mb-2">Giá mùa cao điểm</label>
+                        <input
+                          type="number"
+                          name="seasonalPrices.peak"
+                          className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                          value={formData.seasonalPrices.peak}
+                          onChange={handleInputChange}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Mô tả</label>
+                      <textarea
+                        name="description"
+                        className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                        rows="3"
+                        value={formData.description}
+                        onChange={handleInputChange}
+                      ></textarea>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Tiện nghi</label>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {availableAmenities.map(amenity => (
+                          <label key={amenity} className="flex items-center space-x-2">
+                            <input
+                              type="checkbox"
+                              className="form-checkbox text-blue-500 rounded bg-gray-700 border-gray-600"
+                              checked={formData.amenities.includes(amenity)}
+                              onChange={() => handleAmenityToggle(amenity)}
+                            />
+                            <span>{amenity}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Hình ảnh</label>
+                      <input
+                        type="file"
+                        className="w-full px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white"
+                        multiple
+                        accept="image/*"
+                      />
+                    </div>
+                  </form>
+                </div>
+                <div className="modal-footer border-gray-700">
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-500"
+                    data-bs-dismiss="modal"
+                    onClick={() => {
+                      setFormData({
+                        id: '',
+                        floor: '',
+                        type: 'Standard',
+                        status: 'Trống',
+                        cleaningStatus: 'Đã dọn',
+                        price: '',
+                        seasonalPrices: {
+                          peak: '',
+                          holiday: ''
+                        },
+                        amenities: [],
+                        description: '',
+                        images: []
+                      });
+                      setIsEditing(false);
+                    }}
+                  >
+                    Đóng
+                  </button>
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-lg bg-blue-500 text-white hover:bg-blue-600"
+                    onClick={handleSubmit}
+                    data-bs-dismiss="modal"
+                  >
+                    {isEditing ? 'Cập nhật' : 'Lưu'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Delete Room Confirmation Modal */}
+          <div className="modal fade" id="deleteRoomModal" tabIndex="-1">
+            <div className="modal-dialog">
+              <div className="modal-content bg-gray-800 text-white">
+                <div className="modal-header border-gray-700">
+                  <h5 className="modal-title">Xác nhận xóa phòng</h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                  ></button>
+                </div>
+                <div className="modal-body">
+                  {roomToDelete && (
+                    <p>
+                      Bạn có chắc chắn muốn xóa phòng {roomToDelete.id}? Hành động này không thể hoàn tác.
+                    </p>
+                  )}
+                </div>
+                <div className="modal-footer border-gray-700">
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-lg bg-gray-600 text-white hover:bg-gray-500"
+                    data-bs-dismiss="modal"
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600"
+                    onClick={confirmDeleteRoom}
+                    data-bs-dismiss="modal"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<RoomManager />, document.getElementById('root'));
+  </script>
+</body>
+</html>

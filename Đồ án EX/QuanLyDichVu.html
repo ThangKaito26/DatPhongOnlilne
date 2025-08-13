@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Quản lý Khách sạn - Quản lý Dịch Vụ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 2rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .room-card {
+      transition: transform 0.3s ease;
+    }
+
+    .room-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .service-tag {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .status-active {
+      background: rgba(72, 187, 120, 0.2);
+      color: #48bb78;
+    }
+
+    .status-pending {
+      background: rgba(236, 201, 75, 0.2);
+      color: #ecc94b;
+    }
+
+    .status-inactive {
+      background: rgba(229, 62, 62, 0.2);
+      color: #e53e3e;
+    }
+
+    .dashboard-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chart-container {
+      position: relative;
+      margin: auto;
+      height: 300px;
+      width: 100%;
+    }
+
+    .dataTables_wrapper {
+      padding: 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    table.dataTable {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_processing,
+    .dataTables_wrapper .dataTables_paginate {
+      color: white !important;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: black !important;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 1) !important;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.3) !important;
+      border-color: #3182ce !important;
+    }
+
+    select.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    select.form-control option {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    .modal select.form-control,
+    .modal select.form-control option,
+    .modal input.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    .modal .form-label {
+      color: black !important;
+    }
+
+    .nav-tabs .nav-link {
+      color: rgba(255, 255, 255, 0.7);
+      border: none;
+      padding: 1rem 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav-tabs .nav-link:hover {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-tabs .nav-link.active {
+      color: white;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="flex items-center space-x-3 mb-8">
+      <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <i class="fas fa-hotel text-white text-xl"></i>
+      </div>
+      <span class="text-white font-bold text-xl">Hotel Manager</span>
+    </div>
+    <nav class="space-y-4">
+      <a href="QuanLyPhong.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-bed mr-3 w-6"></i>Quản lý Phòng
+      </a>
+      <a href="QuanLyKhachHang.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-users mr-3 w-6"></i>Quản lý Khách hàng
+      </a>
+      <a href="QuanLyCheckIn.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-in-alt mr-3 w-6"></i>Quản lý Check-in
+      </a>
+      <a href="QuanLyCheckOut.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Quản lý Check-out
+      </a>
+      <a href="QuanLyDichVu.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-concierge-bell mr-3 w-6"></i>Quản lý Dịch vụ
+      </a>
+      <a href="LapHoaDon.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-file-invoice mr-3 w-6"></i>Lập Hóa Đơn
+      </a>
+      <hr class="border-gray-600" />
+      <a href="DangNhap.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Đăng xuất
+      </a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    function ServiceManager() {
+      // State cho quản lý dịch vụ
+      const [services, setServices] = React.useState([
+        { id: 'DV001', name: 'Giặt ủi', category: 'Dịch vụ phòng', price: 50000, unit: 'Kg', status: 'active' },
+        { id: 'DV002', name: 'Ăn sáng Buffet', category: 'Ẩm thực', price: 200000, unit: 'Người', status: 'active' },
+        { id: 'DV003', name: 'Spa', category: 'Làm đẹp', price: 500000, unit: 'Giờ', status: 'active' },
+        { id: 'DV004', name: 'Phòng họp', category: 'Hội nghị', price: 1000000, unit: 'Giờ', status: 'active' },
+        { id: 'DV005', name: 'Dịch vụ đưa đón sân bay', category: 'Di chuyển', price: 300000, unit: 'Chuyến', status: 'active' }
+      ]);
+
+      // State cho quản lý phòng
+      const [rooms, setRooms] = React.useState([
+        { number: '101', type: 'Standard', floor: 1, status: 'occupied' },
+        { number: '102', type: 'Deluxe', floor: 1, status: 'occupied' },
+        { number: '201', type: 'Suite', floor: 2, status: 'occupied' },
+        { number: '202', type: 'Standard', floor: 2, status: 'vacant' },
+        { number: '301', type: 'Deluxe', floor: 3, status: 'occupied' }
+      ]);
+
+      // State cho sử dụng dịch vụ
+      const [serviceUsage, setServiceUsage] = React.useState([
+        {
+          id: 'SD001',
+          roomNumber: '101',
+          services: [
+            { serviceId: 'DV001', quantity: 2, status: 'completed', date: '2024-03-15' },
+            { serviceId: 'DV002', quantity: 1, status: 'pending', date: '2024-03-15' }
+          ]
+        },
+        {
+          id: 'SD002',
+          roomNumber: '102',
+          services: [
+            { serviceId: 'DV003', quantity: 1, status: 'completed', date: '2024-03-15' }
+          ]
+        }
+      ]);
+
+      const categories = [
+        'Dịch vụ phòng',
+        'Ẩm thực',
+        'Làm đẹp',
+        'Hội nghị',
+        'Di chuyển',
+        'Giải trí'
+      ];
+
+      const units = [
+        'Kg',
+        'Người',
+        'Giờ',
+        'Chuyến',
+        'Lần',
+        'Ngày'
+      ];
+
+      // State cho form và UI
+      const [formData, setFormData] = React.useState({
+        id: '',
+        name: '',
+        category: '',
+        price: '',
+        unit: '',
+        status: 'active'
+      });
+
+      const [activeTab, setActiveTab] = React.useState('rooms');
+      const [isEditing, setIsEditing] = React.useState(false);
+      const [message, setMessage] = React.useState('');
+      const [isError, setIsError] = React.useState(false);
+      const [selectedRoom, setSelectedRoom] = React.useState(null);
+      const [selectedFloor, setSelectedFloor] = React.useState('all');
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const [table, setTable] = React.useState(null);
+      const [editServiceData, setEditServiceData] = React.useState({
+        roomNumber: null,
+        serviceIndex: null,
+        serviceId: '',
+        quantity: 0,
+        currentService: null
+      });
+
+      // Effect cho DataTable
+      React.useEffect(() => {
+        if (table) {
+          table.destroy();
+        }
+        
+        if (activeTab === 'list') {
+          setTable($('#servicesTable').DataTable({
+            responsive: true,
+            language: {
+              search: "Tìm kiếm:",
+              lengthMenu: "Hiển thị _MENU_ dòng",
+              info: "Hiển thị _START_ đến _END_ của _TOTAL_ dòng",
+              infoEmpty: "Hiển thị 0 đến 0 của 0 dòng",
+              infoFiltered: "(lọc từ _MAX_ dòng)",
+              paginate: {
+                first: "Đầu",
+                last: "Cuối",
+                next: "Sau",
+                previous: "Trước"
+              }
+            }
+          }));
+        }
+      }, [services, activeTab]);
+
+      // Effect cho Chart
+      React.useEffect(() => {
+        if (activeTab === 'rooms') {
+          const ctx = document.getElementById('serviceUsageChart');
+          if (ctx) {
+            new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: services.map(s => s.name),
+                datasets: [{
+                  label: 'Số lần sử dụng',
+                  data: services.map(service => 
+                    serviceUsage.reduce((acc, usage) => 
+                      acc + usage.services.filter(s => s.serviceId === service.id).length, 0
+                    )
+                  ),
+                  backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                  borderColor: 'rgba(54, 162, 235, 1)',
+                  borderWidth: 1
+                }]
+              },
+              options: {
+                responsive: true,
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: { color: 'white' }
+                  },
+                  x: {
+                    ticks: { color: 'white' }
+                  }
+                },
+                plugins: {
+                  legend: {
+                    labels: { color: 'white' }
+                  }
+                }
+              }
+            });
+          }
+        }
+      }, [serviceUsage, activeTab]);
+
+      // Handlers cho quản lý dịch vụ
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+          ...prev,
+          [name]: name === 'price' ? Number(value) : value
+        }));
+      };
+
+      const validateForm = () => {
+        if (!formData.name || !formData.category || !formData.price || !formData.unit) {
+          setMessage('Vui lòng điền đầy đủ thông tin');
+          setIsError(true);
+          return false;
+        }
+        if (formData.price <= 0) {
+          setMessage('Giá dịch vụ phải lớn hơn 0');
+          setIsError(true);
+          return false;
+        }
+        return true;
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!validateForm()) return;
+
+        try {
+          if (isEditing) {
+            setServices(prev => prev.map(service => 
+              service.id === formData.id ? {...formData} : service
+            ));
+            setMessage('Cập nhật dịch vụ thành công!');
+          } else {
+            const newId = 'DV' + String(services.length + 1).padStart(3, '0');
+            const newService = { ...formData, id: newId };
+            setServices(prev => [...prev, newService]);
+            setMessage('Thêm dịch vụ mới thành công!');
+          }
+          setIsError(false);
+          handleReset();
+          $('#serviceModal').modal('hide');
+        } catch (error) {
+          console.error('Error in handleSubmit:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleEdit = (service) => {
+        try {
+          setFormData({...service});
+          setIsEditing(true);
+          $('#serviceModal').modal('show');
+        } catch (error) {
+          console.error('Error in handleEdit:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleDelete = (serviceId) => {
+        try {
+          if (window.confirm('Bạn có chắc chắn muốn xóa dịch vụ này?')) {
+            // Kiểm tra xem dịch vụ có đang được sử dụng không
+            const isServiceInUse = serviceUsage.some(usage => 
+              usage.services.some(service => 
+                service.serviceId === serviceId && service.status === 'pending'
+              )
+            );
+
+            if (isServiceInUse) {
+              setMessage('Không thể xóa dịch vụ đang được sử dụng!');
+              setIsError(true);
+              return;
+            }
+
+            setServices(prev => prev.filter(service => service.id !== serviceId));
+            setMessage('Xóa dịch vụ thành công!');
+            setIsError(false);
+          }
+        } catch (error) {
+          console.error('Error in handleDelete:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleReset = () => {
+        setFormData({
+          id: '',
+          name: '',
+          category: '',
+          price: '',
+          unit: '',
+          status: 'active'
+        });
+        setIsEditing(false);
+        setMessage('');
+        setIsError(false);
+      };
+
+      // Handlers cho quản lý dịch vụ theo phòng
+      const handleAddService = (roomNumber) => {
+        try {
+          const room = rooms.find(r => r.number === roomNumber);
+          if (room.status !== 'occupied') {
+            setMessage('Phòng không có khách, không thể thêm dịch vụ');
+            setIsError(true);
+            return;
+          }
+          setSelectedRoom(roomNumber);
+          $('#addServiceModal').modal('show');
+        } catch (error) {
+          console.error('Error in handleAddService:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleServiceSubmit = (e) => {
+        e.preventDefault();
+        try {
+          const formData = new FormData(e.target);
+          const serviceId = formData.get('serviceId');
+          const quantity = parseInt(formData.get('quantity'));
+
+          if (!serviceId || quantity <= 0) {
+            setMessage('Vui lòng điền đầy đủ thông tin hợp lệ');
+            setIsError(true);
+            return;
+          }
+
+          const newService = {
+            serviceId,
+            quantity,
+            status: 'pending',
+            date: new Date().toISOString().split('T')[0]
+          };
+
+          setServiceUsage(prev => {
+            const existingUsageIndex = prev.findIndex(u => u.roomNumber === selectedRoom);
+            if (existingUsageIndex !== -1) {
+              const updatedUsage = [...prev];
+              updatedUsage[existingUsageIndex] = {
+                ...updatedUsage[existingUsageIndex],
+                services: [...updatedUsage[existingUsageIndex].services, newService]
+              };
+              return updatedUsage;
+            } else {
+              return [...prev, {
+                id: `SD${prev.length + 1}`.padStart(5, '0'),
+                roomNumber: selectedRoom,
+                services: [newService]
+              }];
+            }
+          });
+
+          setMessage('Thêm dịch vụ thành công!');
+          setIsError(false);
+          $('#addServiceModal').modal('hide');
+          e.target.reset();
+        } catch (error) {
+          console.error('Error in handleServiceSubmit:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleEditRoomService = (e) => {
+        e.preventDefault();
+        try {
+          const formData = new FormData(e.target);
+          const serviceId = formData.get('serviceId');
+          const quantity = parseInt(formData.get('quantity'));
+
+          if (!serviceId || quantity <= 0) {
+            setMessage('Vui lòng điền đầy đủ thông tin hợp lệ');
+            setIsError(true);
+            return;
+          }
+
+          setServiceUsage(prev => prev.map(usage => 
+            usage.roomNumber === editServiceData.roomNumber
+              ? {
+                  ...usage,
+                  services: usage.services.map((service, idx) =>
+                    idx === editServiceData.serviceIndex
+                      ? { ...service, serviceId, quantity }
+                      : service
+                  )
+                }
+              : usage
+          ));
+
+          setMessage('Cập nhật dịch vụ thành công!');
+          setIsError(false);
+          $('#editRoomServiceModal').modal('hide');
+        } catch (error) {
+          console.error('Error in handleEditRoomService:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const handleUpdateStatus = (roomNumber, serviceIndex, newStatus) => {
+        try {
+          setServiceUsage(prev => prev.map(usage => 
+            usage.roomNumber === roomNumber
+              ? {
+                  ...usage,
+                  services: usage.services.map((service, idx) =>
+                    idx === serviceIndex ? { ...service, status: newStatus } : service
+                  )
+                }
+              : usage
+          ));
+          setMessage(`Dịch vụ đã được ${newStatus === 'completed' ? 'hoàn thành' : 'hủy'}!`);
+          setIsError(false);
+        } catch (error) {
+          console.error('Error in handleUpdateStatus:', error);
+          setMessage('Có lỗi xảy ra, vui lòng thử lại');
+          setIsError(true);
+        }
+      };
+
+      const filteredRooms = rooms
+        .filter(room => selectedFloor === 'all' || room.floor === parseInt(selectedFloor))
+        .filter(room => room.number.includes(searchTerm));
+
+      const floors = [...new Set(rooms.map(room => room.floor))];
+
+      return (
+        <div class="container-fluid">
+          {/* Tabs */}
+          <ul class="nav nav-tabs mb-4">
+            <li class="nav-item">
+              <a 
+                class={`nav-link ${activeTab === 'rooms' ? 'active' : ''}`}
+                onClick={() => setActiveTab('rooms')}
+                href="#"
+              >
+                <i class="fas fa-th-large mr-2"></i>
+                Quản lý theo phòng
+              </a>
+            </li>
+            <li class="nav-item">
+              <a 
+                class={`nav-link ${activeTab === 'list' ? 'active' : ''}`}
+                onClick={() => setActiveTab('list')}
+                href="#"
+              >
+                <i class="fas fa-list mr-2"></i>
+                Danh sách dịch vụ
+              </a>
+            </li>
+          </ul>
+
+          {message && (
+            <div class={`${isError ? 'bg-red-500/20 border-red-500/50 text-red-100' : 'bg-green-500/20 border-green-500/50 text-green-100'} border p-4 rounded-xl mb-6`}>
+              <div class="flex items-center">
+                <i class={`fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2`}></i>
+                {message}
+              </div>
+            </div>
+          )}
+
+          {/* Danh sách dịch vụ */}
+          {activeTab === 'list' && (
+            <div class="glass-effect rounded-2xl p-6">
+              <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-white">Danh sách dịch vụ</h2>
+                <button 
+                  onClick={() => {
+                    handleReset();
+                    $('#serviceModal').modal('show');
+                  }}
+                  class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg text-white flex items-center transition-colors"
+                >
+                  <i class="fas fa-plus mr-2"></i>
+                  Thêm dịch vụ
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table id="servicesTable" class="table table-hover" style={{ width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th>Mã dịch vụ</th>
+                      <th>Tên dịch vụ</th>
+                      <th>Loại dịch vụ</th>
+                      <th>Đơn vị tính</th>
+                      <th>Giá (VND)</th>
+                      <th>Trạng thái</th>
+                      <th>Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.map((service) => (
+                      <tr key={service.id}>
+                        <td>{service.id}</td>
+                        <td>{service.name}</td>
+                        <td>
+                          <span class="category-badge bg-blue-500/20 text-blue-300">
+                            {service.category}
+                          </span>
+                        </td>
+                        <td>{service.unit}</td>
+                        <td>{service.price.toLocaleString('vi-VN')}</td>
+                        <td>
+                          <span class={`category-badge ${service.status === 'active' ? 'status-active' : 'status-inactive'}`}>
+                            {service.status === 'active' ? 'Đang hoạt động' : 'Ngừng hoạt động'}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="flex space-x-2">
+                            <button 
+                              class="btn-gradient px-3 py-1 rounded text-white text-sm"
+                              onClick={() => handleEdit(service)}
+                            >
+                              <i class="fas fa-edit mr-1"></i>
+                              Sửa
+                            </button>
+                            <button 
+                              class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-white text-sm transition-colors"
+                              onClick={() => handleDelete(service.id)}
+                            >
+                              <i class="fas fa-trash-alt mr-1"></i>
+                              Xóa
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Quản lý theo phòng */}
+          {activeTab === 'rooms' && (
+            <>
+              {/* Filters */}
+              <div class="glass-effect rounded-2xl p-6 mb-6">
+                <div class="flex flex-wrap gap-4 items-center">
+                  <div class="flex-1">
+                    <input
+                      type="text"
+                      class="form-control bg-white/10 text-white border-0"
+                      placeholder="Tìm kiếm phòng..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <select
+                      class="form-select bg-white/10 text-white border-0"
+                      value={selectedFloor}
+                      onChange={(e) => setSelectedFloor(e.target.value)}
+                    >
+                      <option value="all">Tất cả tầng</option>
+                      {floors.map(floor => (
+                        <option key={floor} value={floor}>Tầng {floor}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Room Grid */}
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                {filteredRooms.map(room => {
+                  const roomUsage = serviceUsage.find(u => u.roomNumber === room.number);
+                  return (
+                    <div key={room.number} class="room-card glass-effect rounded-2xl p-6">
+                      <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-white">
+                          Phòng {room.number}
+                          <span class="text-sm font-normal ml-2">({room.type})</span>
+                        </h3>
+                        <button
+                          class="btn btn-sm btn-primary"
+                          onClick={() => handleAddService(room.number)}
+                          disabled={room.status !== 'occupied'}
+                        >
+                          <i class="fas fa-plus mr-1"></i>
+                          Thêm dịch vụ
+                        </button>
+                      </div>
+
+                      <div class="space-y-4">
+                        {roomUsage?.services.map((service, idx) => {
+                          const serviceInfo = services.find(s => s.id === service.serviceId);
+                          return (
+                            <div key={idx} class="bg-white/5 rounded-lg p-3">
+                              <div class="flex justify-between items-start">
+                                <div>
+                                  <h4 class="text-white font-medium">{serviceInfo.name}</h4>
+                                  <p class="text-gray-300 text-sm">
+                                    Số lượng: {service.quantity} {serviceInfo.unit}
+                                  </p>
+                                  <p class="text-gray-300 text-sm">
+                                    Thành tiền: {(service.quantity * serviceInfo.price).toLocaleString('vi-VN')} VND
+                                  </p>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                  <span class={`service-tag ${
+                                    service.status === 'pending' ? 'status-pending' :
+                                    service.status === 'completed' ? 'status-active' :
+                                    'status-inactive'
+                                  }`}>
+                                    {service.status === 'pending' ? 'Đang xử lý' :
+                                     service.status === 'completed' ? 'Hoàn thành' :
+                                     'Đã hủy'}
+                                  </span>
+                                  {service.status === 'pending' && (
+                                    <div class="flex gap-2">
+                                      <button
+                                        class="btn btn-sm btn-warning"
+                                        onClick={() => {
+                                          const serviceInfo = services.find(s => s.id === service.serviceId);
+                                          $('#editRoomServiceModal').modal('show');
+                                          setEditServiceData({
+                                            roomNumber: room.number,
+                                            serviceIndex: idx,
+                                            serviceId: service.serviceId,
+                                            quantity: service.quantity,
+                                            currentService: serviceInfo
+                                          });
+                                        }}
+                                      >
+                                        <i class="fas fa-edit"></i>
+                                      </button>
+                                      <button
+                                        class="btn btn-sm btn-success"
+                                        onClick={() => handleUpdateStatus(room.number, idx, 'completed')}
+                                      >
+                                        <i class="fas fa-check"></i>
+                                      </button>
+                                      <button
+                                        class="btn btn-sm btn-danger"
+                                        onClick={() => handleUpdateStatus(room.number, idx, 'cancelled')}
+                                      >
+                                        <i class="fas fa-times"></i>
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                        {(!roomUsage || roomUsage.services.length === 0) && (
+                          <p class="text-gray-400 text-center py-4">Chưa có dịch vụ nào</p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Dashboard */}
+              <div class="glass-effect rounded-2xl p-6">
+                <h2 class="text-2xl font-bold text-white mb-6">Dashboard Dịch Vụ</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                  <div class="dashboard-card">
+                    <h3 class="text-lg font-semibold text-white mb-2">Tổng số dịch vụ đang sử dụng</h3>
+                    <p class="text-3xl font-bold text-blue-400">
+                      {serviceUsage.reduce((acc, usage) => 
+                        acc + usage.services.filter(s => s.status === 'pending').length, 0
+                      )}
+                    </p>
+                  </div>
+                  <div class="dashboard-card">
+                    <h3 class="text-lg font-semibold text-white mb-2">Dịch vụ hoàn thành hôm nay</h3>
+                    <p class="text-3xl font-bold text-green-400">
+                      {serviceUsage.reduce((acc, usage) => 
+                        acc + usage.services.filter(s => 
+                          s.status === 'completed' && 
+                          s.date === new Date().toISOString().split('T')[0]
+                        ).length, 0
+                      )}
+                    </p>
+                  </div>
+                  <div class="dashboard-card">
+                    <h3 class="text-lg font-semibold text-white mb-2">Phòng đang sử dụng dịch vụ</h3>
+                    <p class="text-3xl font-bold text-purple-400">
+                      {new Set(serviceUsage
+                        .filter(u => u.services.some(s => s.status === 'pending'))
+                        .map(u => u.roomNumber)).size}
+                    </p>
+                  </div>
+                </div>
+                <div class="chart-container">
+                  <canvas id="serviceUsageChart"></canvas>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Modal thêm/sửa dịch vụ */}
+          <div class="modal fade" id="serviceModal" tabIndex="-1" aria-labelledby="serviceModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="serviceModalLabel">
+                    {isEditing ? 'Chỉnh sửa dịch vụ' : 'Thêm dịch vụ mới'}
+                  </h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label">Tên dịch vụ</label>
+                    <input
+                      type="text"
+                      name="name"
+                      class="form-control"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      placeholder="Nhập tên dịch vụ"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Loại dịch vụ</label>
+                    <select
+                      name="category"
+                      class="form-control"
+                      value={formData.category}
+                      onChange={handleInputChange}
+                    >
+                      <option value="">Chọn loại dịch vụ</option>
+                      {categories.map(category => (
+                        <option key={category} value={category}>{category}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Đơn vị tính</label>
+                    <select
+                      name="unit"
+                      class="form-control"
+                      value={formData.unit}
+                      onChange={handleInputChange}
+                    >
+                      <option value="">Chọn đơn vị tính</option>
+                      {units.map(unit => (
+                        <option key={unit} value={unit}>{unit}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Giá dịch vụ (VND)</label>
+                    <input
+                      type="number"
+                      name="price"
+                      class="form-control"
+                      value={formData.price}
+                      onChange={handleInputChange}
+                      placeholder="Nhập giá dịch vụ"
+                      min="0"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select
+                      name="status"
+                      class="form-control"
+                      value={formData.status}
+                      onChange={handleInputChange}
+                    >
+                      <option value="active">Đang hoạt động</option>
+                      <option value="inactive">Ngừng hoạt động</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                    onClick={handleReset}
+                  >
+                    Hủy
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-primary"
+                    onClick={handleSubmit}
+                  >
+                    {isEditing ? 'Cập nhật' : 'Thêm mới'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal thêm dịch vụ cho phòng */}
+          <div class="modal fade" id="addServiceModal" tabIndex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Thêm dịch vụ cho Phòng {selectedRoom}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onSubmit={handleServiceSubmit}>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label">Chọn dịch vụ</label>
+                      <select name="serviceId" class="form-control">
+                        <option value="">-- Chọn dịch vụ --</option>
+                        {services.map(service => (
+                          <option key={service.id} value={service.id}>
+                            {service.name} - {service.price.toLocaleString('vi-VN')} VND/{service.unit}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Số lượng</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        class="form-control"
+                        min="1"
+                        defaultValue="1"
+                      />
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm dịch vụ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal sửa dịch vụ cho phòng */}
+          <div class="modal fade" id="editRoomServiceModal" tabIndex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Sửa dịch vụ cho Phòng {editServiceData.roomNumber}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onSubmit={handleEditRoomService}>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label">Chọn dịch vụ</label>
+                      <select 
+                        name="serviceId" 
+                        class="form-control"
+                        defaultValue={editServiceData.serviceId}
+                      >
+                        <option value="">-- Chọn dịch vụ --</option>
+                        {services.map(service => (
+                          <option key={service.id} value={service.id}>
+                            {service.name} - {service.price.toLocaleString('vi-VN')} VND/{service.unit}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Số lượng</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        class="form-control"
+                        min="1"
+                        defaultValue={editServiceData.quantity}
+                      />
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Cập nhật</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<ServiceManager />, document.getElementById('root'));
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

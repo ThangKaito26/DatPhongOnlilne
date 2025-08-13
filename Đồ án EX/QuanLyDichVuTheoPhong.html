@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Quản lý Khách sạn - Quản lý Dịch Vụ Theo Phòng</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .room-card {
+      transition: transform 0.3s ease;
+    }
+
+    .room-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .service-tag {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      display: inline-block;
+    }
+
+    .status-active {
+      background: rgba(72, 187, 120, 0.2);
+      color: #48bb78;
+    }
+
+    .status-pending {
+      background: rgba(236, 201, 75, 0.2);
+      color: #ecc94b;
+    }
+
+    .status-inactive {
+      background: rgba(229, 62, 62, 0.2);
+      color: #e53e3e;
+    }
+
+    .dashboard-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chart-container {
+      position: relative;
+      margin: auto;
+      height: 300px;
+      width: 100%;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: black !important;
+    }
+
+    .form-control::placeholder {
+      color: rgba(0, 0, 0, 0.6) !important;
+    }
+
+    select.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    select.form-control option {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    .modal select.form-control,
+    .modal select.form-control option,
+    .modal input.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    .modal .form-label {
+      color: black !important;
+    }
+
+    .modal-content {
+      background-color: white !important;
+    }
+
+    .modal-title {
+      color: black !important;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="container-fluid p-4">
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    function ServiceManager() {
+      const [rooms, setRooms] = React.useState([
+        { number: '101', type: 'Standard', floor: 1, status: 'occupied' },
+        { number: '102', type: 'Deluxe', floor: 1, status: 'occupied' },
+        { number: '201', type: 'Suite', floor: 2, status: 'occupied' },
+        { number: '202', type: 'Standard', floor: 2, status: 'vacant' },
+        { number: '301', type: 'Deluxe', floor: 3, status: 'occupied' }
+      ]);
+
+      const [services, setServices] = React.useState([
+        { id: 'DV001', name: 'Giặt ủi', category: 'Dịch vụ phòng', price: 50000, unit: 'Kg' },
+        { id: 'DV002', name: 'Ăn sáng Buffet', category: 'Ẩm thực', price: 200000, unit: 'Người' },
+        { id: 'DV003', name: 'Spa', category: 'Làm đẹp', price: 500000, unit: 'Giờ' },
+        { id: 'DV004', name: 'Dọn phòng', category: 'Dịch vụ phòng', price: 100000, unit: 'Lần' },
+        { id: 'DV005', name: 'Đưa đón sân bay', category: 'Di chuyển', price: 300000, unit: 'Chuyến' }
+      ]);
+
+      const [serviceUsage, setServiceUsage] = React.useState([
+        {
+          id: 'SD001',
+          roomNumber: '101',
+          services: [
+            { serviceId: 'DV001', quantity: 2, status: 'completed', date: '2024-03-15' },
+            { serviceId: 'DV002', quantity: 1, status: 'pending', date: '2024-03-15' }
+          ]
+        },
+        {
+          id: 'SD002',
+          roomNumber: '102',
+          services: [
+            { serviceId: 'DV003', quantity: 1, status: 'completed', date: '2024-03-15' }
+          ]
+        }
+      ]);
+
+      const [selectedRoom, setSelectedRoom] = React.useState(null);
+      const [selectedFloor, setSelectedFloor] = React.useState('all');
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const [message, setMessage] = React.useState('');
+      const [isError, setIsError] = React.useState(false);
+
+      // Dashboard data
+      React.useEffect(() => {
+        const ctx = document.getElementById('serviceUsageChart');
+        if (ctx) {
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: services.map(s => s.name),
+              datasets: [{
+                label: 'Số lần sử dụng',
+                data: services.map(service => 
+                  serviceUsage.reduce((acc, usage) => 
+                    acc + usage.services.filter(s => s.serviceId === service.id).length, 0
+                  )
+                ),
+                backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: { color: 'white' }
+                },
+                x: {
+                  ticks: { color: 'white' }
+                }
+              },
+              plugins: {
+                legend: {
+                  labels: { color: 'white' }
+                }
+              }
+            }
+          });
+        }
+      }, [serviceUsage]);
+
+      const handleAddService = (roomNumber) => {
+        const room = rooms.find(r => r.number === roomNumber);
+        if (room.status !== 'occupied') {
+          setMessage('Phòng không có khách, không thể thêm dịch vụ');
+          setIsError(true);
+          return;
+        }
+        setSelectedRoom(roomNumber);
+        $('#addServiceModal').modal('show');
+      };
+
+      const handleServiceSubmit = (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const serviceId = formData.get('serviceId');
+        const quantity = parseInt(formData.get('quantity'));
+
+        if (!serviceId || quantity <= 0) {
+          setMessage('Vui lòng điền đầy đủ thông tin hợp lệ');
+          setIsError(true);
+          return;
+        }
+
+        const newUsage = {
+          id: `SD${serviceUsage.length + 1}`.padStart(5, '0'),
+          roomNumber: selectedRoom,
+          services: [{
+            serviceId,
+            quantity,
+            status: 'pending',
+            date: new Date().toISOString().split('T')[0]
+          }]
+        };
+
+        const existingUsage = serviceUsage.find(u => u.roomNumber === selectedRoom);
+        if (existingUsage) {
+          setServiceUsage(prev => prev.map(u => 
+            u.roomNumber === selectedRoom
+              ? { ...u, services: [...u.services, ...newUsage.services] }
+              : u
+          ));
+        } else {
+          setServiceUsage(prev => [...prev, newUsage]);
+        }
+
+        setMessage('Thêm dịch vụ thành công!');
+        setIsError(false);
+        $('#addServiceModal').modal('hide');
+      };
+
+      const handleUpdateStatus = (roomNumber, serviceIndex, newStatus) => {
+        setServiceUsage(prev => prev.map(usage => 
+          usage.roomNumber === roomNumber
+            ? {
+                ...usage,
+                services: usage.services.map((service, idx) =>
+                  idx === serviceIndex ? { ...service, status: newStatus } : service
+                )
+              }
+            : usage
+        ));
+        setMessage('Cập nhật trạng thái thành công!');
+        setIsError(false);
+      };
+
+      const filteredRooms = rooms
+        .filter(room => selectedFloor === 'all' || room.floor === parseInt(selectedFloor))
+        .filter(room => room.number.includes(searchTerm));
+
+      const floors = [...new Set(rooms.map(room => room.floor))];
+
+      return (
+        <div>
+          {/* Dashboard */}
+          <div class="glass-effect rounded-2xl p-6 mb-6">
+            <div class="flex justify-between items-center mb-6">
+              <h2 class="text-2xl font-bold text-white">Dashboard Dịch Vụ</h2>
+              <a 
+                href="QuanLyDichVu.html" 
+                class="btn btn-secondary"
+              >
+                <i class="fas fa-arrow-left mr-2"></i>
+                Quay lại danh sách dịch vụ
+              </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+              <div class="dashboard-card">
+                <h3 class="text-lg font-semibold text-white mb-2">Tổng số dịch vụ đang sử dụng</h3>
+                <p class="text-3xl font-bold text-blue-400">
+                  {serviceUsage.reduce((acc, usage) => 
+                    acc + usage.services.filter(s => s.status === 'pending').length, 0
+                  )}
+                </p>
+              </div>
+              <div class="dashboard-card">
+                <h3 class="text-lg font-semibold text-white mb-2">Dịch vụ hoàn thành hôm nay</h3>
+                <p class="text-3xl font-bold text-green-400">
+                  {serviceUsage.reduce((acc, usage) => 
+                    acc + usage.services.filter(s => 
+                      s.status === 'completed' && 
+                      s.date === new Date().toISOString().split('T')[0]
+                    ).length, 0
+                  )}
+                </p>
+              </div>
+              <div class="dashboard-card">
+                <h3 class="text-lg font-semibold text-white mb-2">Phòng đang sử dụng dịch vụ</h3>
+                <p class="text-3xl font-bold text-purple-400">
+                  {new Set(serviceUsage
+                    .filter(u => u.services.some(s => s.status === 'pending'))
+                    .map(u => u.roomNumber)).size}
+                </p>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="serviceUsageChart"></canvas>
+            </div>
+          </div>
+
+          {/* Filters */}
+          <div class="glass-effect rounded-2xl p-6 mb-6">
+            <div class="flex flex-wrap gap-4 items-center">
+              <div class="flex-1">
+                <input
+                  type="text"
+                  class="form-control bg-white/10 text-white border-0"
+                  placeholder="Tìm kiếm phòng..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <div>
+                <select
+                  class="form-select bg-white/10 text-white border-0"
+                  value={selectedFloor}
+                  onChange={(e) => setSelectedFloor(e.target.value)}
+                >
+                  <option value="all">Tất cả tầng</option>
+                  {floors.map(floor => (
+                    <option key={floor} value={floor}>Tầng {floor}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {message && (
+            <div class={`alert ${isError ? 'alert-danger' : 'alert-success'} mb-4`}>
+              {message}
+            </div>
+          )}
+
+          {/* Room Grid */}
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredRooms.map(room => {
+              const roomUsage = serviceUsage.find(u => u.roomNumber === room.number);
+              return (
+                <div key={room.number} class="room-card glass-effect rounded-2xl p-6">
+                  <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-white">
+                      Phòng {room.number}
+                      <span class="text-sm font-normal ml-2">({room.type})</span>
+                    </h3>
+                    <button
+                      class="btn btn-sm btn-primary"
+                      onClick={() => handleAddService(room.number)}
+                      disabled={room.status !== 'occupied'}
+                    >
+                      <i class="fas fa-plus mr-1"></i>
+                      Thêm dịch vụ
+                    </button>
+                  </div>
+
+                  <div class="space-y-4">
+                    {roomUsage?.services.map((service, idx) => {
+                      const serviceInfo = services.find(s => s.id === service.serviceId);
+                      return (
+                        <div key={idx} class="bg-white/5 rounded-lg p-3">
+                          <div class="flex justify-between items-start">
+                            <div>
+                              <h4 class="text-white font-medium">{serviceInfo.name}</h4>
+                              <p class="text-gray-300 text-sm">
+                                Số lượng: {service.quantity} {serviceInfo.unit}
+                              </p>
+                              <p class="text-gray-300 text-sm">
+                                Thành tiền: {(service.quantity * serviceInfo.price).toLocaleString('vi-VN')} VND
+                              </p>
+                            </div>
+                            <div class="flex flex-col gap-2">
+                              <span class={`service-tag ${
+                                service.status === 'pending' ? 'status-pending' :
+                                service.status === 'completed' ? 'status-active' :
+                                'status-inactive'
+                              }`}>
+                                {service.status === 'pending' ? 'Đang xử lý' :
+                                 service.status === 'completed' ? 'Hoàn thành' :
+                                 'Đã hủy'}
+                              </span>
+                              {service.status === 'pending' && (
+                                <div class="flex gap-2">
+                                  <button
+                                    class="btn btn-sm btn-success"
+                                    onClick={() => handleUpdateStatus(room.number, idx, 'completed')}
+                                  >
+                                    <i class="fas fa-check"></i>
+                                  </button>
+                                  <button
+                                    class="btn btn-sm btn-danger"
+                                    onClick={() => handleUpdateStatus(room.number, idx, 'cancelled')}
+                                  >
+                                    <i class="fas fa-times"></i>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {(!roomUsage || roomUsage.services.length === 0) && (
+                      <p class="text-gray-400 text-center py-4">Chưa có dịch vụ nào</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Add Service Modal */}
+          <div class="modal fade" id="addServiceModal" tabIndex="-1">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title">Thêm dịch vụ cho Phòng {selectedRoom}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onSubmit={handleServiceSubmit}>
+                  <div class="modal-body">
+                    <div class="mb-3">
+                      <label class="form-label">Chọn dịch vụ</label>
+                      <select name="serviceId" class="form-control">
+                        <option value="">-- Chọn dịch vụ --</option>
+                        {services.map(service => (
+                          <option key={service.id} value={service.id}>
+                            {service.name} - {service.price.toLocaleString('vi-VN')} VND/{service.unit}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Số lượng</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        class="form-control"
+                        min="1"
+                        defaultValue="1"
+                      />
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Thêm dịch vụ</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<ServiceManager />, document.getElementById('root'));
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

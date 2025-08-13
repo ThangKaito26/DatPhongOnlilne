@@ -1,0 +1,116 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ordesignerObjectsDiagram dslVersion="1.0.0.0" absoluteBounds="0, 0, 11.25, 10.375" name="DataClasses1">
+  <DataContextMoniker Name="/DataClasses1DataContext" />
+  <nestedChildShapes>
+    <classShape Id="52e32900-f27a-4f03-8636-5496d5f744b3" absoluteBounds="6.25, 4.75, 2, 2.5401025390625005">
+      <DataClassMoniker Name="/DataClasses1DataContext/DATPHONG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="75cc1582-0ab7-4cbd-8064-03ac56d0d137" absoluteBounds="6.265, 5.21, 1.9700000000000002, 1.9801025390625" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="33e54f9c-3432-453a-a274-22c0cd415bb7" absoluteBounds="6.25, 8.125, 2, 1.7708968098958344">
+      <DataClassMoniker Name="/DataClasses1DataContext/DICHVU" />
+      <nestedChildShapes>
+        <elementListCompartment Id="c392295d-0ef8-4dcd-8e13-3f3c999bd055" absoluteBounds="6.265, 8.585, 1.9700000000000002, 1.2108968098958333" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="0d5bf8c9-cbd1-4dd6-adfc-f06b5a18cefa" absoluteBounds="3.5, 2.875, 2, 1.5785953776041666">
+      <DataClassMoniker Name="/DataClasses1DataContext/HINHANH_PHONG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="656aa211-a3a7-4cda-b42e-94fd2ec0de42" absoluteBounds="3.515, 3.335, 1.9700000000000002, 1.0185953776041665" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="45d46968-d50e-4c12-8b79-b57b66924378" absoluteBounds="9, 1.875, 2, 2.347801106770834">
+      <DataClassMoniker Name="/DataClasses1DataContext/HOADON" />
+      <nestedChildShapes>
+        <elementListCompartment Id="62793962-4464-46a3-9398-023167ce55e6" absoluteBounds="9.015, 2.335, 1.9700000000000002, 1.7878011067708335" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="b5fd1729-0230-4bd4-9a75-a47cacd459d9" absoluteBounds="3.5, 8.125, 2, 1.9631982421874987">
+      <DataClassMoniker Name="/DataClasses1DataContext/KHACHHANG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="af884210-9669-4558-99ff-fbbeb99dcd34" absoluteBounds="3.515, 8.585, 1.9700000000000002, 1.4031982421875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="86300ba0-73d1-45ca-ba89-e2cb7fbccc1a" absoluteBounds="0.75, 3.625, 2, 2.5401025390625005">
+      <DataClassMoniker Name="/DataClasses1DataContext/LOAIPHONG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="1808db29-c42c-468f-bf72-f7c9785aa3d4" absoluteBounds="0.765, 4.085, 1.9700000000000002, 1.9801025390625" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="3d1951fd-b8f0-4332-ae5e-26a7e7213c38" absoluteBounds="6.25, 1.125, 2, 1.9631982421875003">
+      <DataClassMoniker Name="/DataClasses1DataContext/NGUOIDUNG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="61c2ba42-049c-4104-befa-03e5c1940c98" absoluteBounds="6.265, 1.585, 1.9700000000000002, 1.4031982421875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="191eee17-6f72-4aea-bd9d-c4120e0ebf45" absoluteBounds="3.5, 5.125, 2, 1.7708968098958327">
+      <DataClassMoniker Name="/DataClasses1DataContext/PHONG" />
+      <nestedChildShapes>
+        <elementListCompartment Id="ce89d913-093f-4e83-bddb-92b67fcbd9e2" absoluteBounds="3.515, 5.585, 1.9700000000000002, 1.2108968098958333" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <classShape Id="d5e418e6-e972-4215-a4c2-20cc7a9104f1" absoluteBounds="9, 5.125, 2, 1.9631982421875005">
+      <DataClassMoniker Name="/DataClasses1DataContext/SUDUNGDICHVU" />
+      <nestedChildShapes>
+        <elementListCompartment Id="61db8d7f-eb13-4508-ba8c-0e54a47b065f" absoluteBounds="9.015, 5.585, 1.9700000000000002, 1.4031982421875" name="DataPropertiesCompartment" titleTextColor="Black" itemTextColor="Black" />
+      </nestedChildShapes>
+    </classShape>
+    <associationConnector edgePoints="[(8.25 : 4.75); (8.625 : 4.375); (8.625 : 4.59780110677083); (9 : 4.22280110677083)]" fixedFrom="NotFixed" fixedTo="NotFixed">
+      <AssociationMoniker Name="/DataClasses1DataContext/DATPHONG/DATPHONG_HOADON" />
+      <nodes>
+        <classShapeMoniker Id="52e32900-f27a-4f03-8636-5496d5f744b3" />
+        <classShapeMoniker Id="45d46968-d50e-4c12-8b79-b57b66924378" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(5.5 : 8.125); (5.875 : 7.75); (5.875 : 6.02005126953125); (6.25 : 6.02005126953125)]" fixedFrom="NotFixed" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/KHACHHANG/KHACHHANG_DATPHONG" />
+      <nodes>
+        <classShapeMoniker Id="b5fd1729-0230-4bd4-9a75-a47cacd459d9" />
+        <classShapeMoniker Id="52e32900-f27a-4f03-8636-5496d5f744b3" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(2.75 : 4.03929768880208); (3.5 : 4.03929768880208)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/LOAIPHONG/LOAIPHONG_HINHANH_PHONG" />
+      <nodes>
+        <classShapeMoniker Id="86300ba0-73d1-45ca-ba89-e2cb7fbccc1a" />
+        <classShapeMoniker Id="0d5bf8c9-cbd1-4dd6-adfc-f06b5a18cefa" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(8.25 : 2.48159912109375); (9 : 2.48159912109375)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/NGUOIDUNG/NGUOIDUNG_HOADON" />
+      <nodes>
+        <classShapeMoniker Id="3d1951fd-b8f0-4332-ae5e-26a7e7213c38" />
+        <classShapeMoniker Id="45d46968-d50e-4c12-8b79-b57b66924378" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(5.5 : 5.51002563476563); (6.25 : 5.51002563476563)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/PHONG/PHONG_DATPHONG" />
+      <nodes>
+        <classShapeMoniker Id="191eee17-6f72-4aea-bd9d-c4120e0ebf45" />
+        <classShapeMoniker Id="52e32900-f27a-4f03-8636-5496d5f744b3" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(2.75 : 5.64505126953125); (3.5 : 5.64505126953125)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/LOAIPHONG/LOAIPHONG_PHONG" />
+      <nodes>
+        <classShapeMoniker Id="86300ba0-73d1-45ca-ba89-e2cb7fbccc1a" />
+        <classShapeMoniker Id="191eee17-6f72-4aea-bd9d-c4120e0ebf45" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(8.25 : 6.10659912109375); (9 : 6.10659912109375)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/DATPHONG/DATPHONG_SUDUNGDICHVU" />
+      <nodes>
+        <classShapeMoniker Id="52e32900-f27a-4f03-8636-5496d5f744b3" />
+        <classShapeMoniker Id="d5e418e6-e972-4215-a4c2-20cc7a9104f1" />
+      </nodes>
+    </associationConnector>
+    <associationConnector edgePoints="[(8.25 : 9.01044840494792); (10 : 9.01044840494792); (10 : 7.0881982421875)]" fixedFrom="Algorithm" fixedTo="Algorithm">
+      <AssociationMoniker Name="/DataClasses1DataContext/DICHVU/DICHVU_SUDUNGDICHVU" />
+      <nodes>
+        <classShapeMoniker Id="33e54f9c-3432-453a-a274-22c0cd415bb7" />
+        <classShapeMoniker Id="d5e418e6-e972-4215-a4c2-20cc7a9104f1" />
+      </nodes>
+    </associationConnector>
+  </nestedChildShapes>
+</ordesignerObjectsDiagram>

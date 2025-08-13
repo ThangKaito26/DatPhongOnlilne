@@ -1,0 +1,11 @@
+D:\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.dll.config
+D:\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.dll
+D:\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.pdb
+D:\Đặt phòng Online\DatPhongOnline\DatPhongOnline\obj\Debug\DatPhongOnline.dll
+D:\Đặt phòng Online\DatPhongOnline\DatPhongOnline\obj\Debug\DatPhongOnline.pdb
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.dll.config
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.dll
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\bin\DatPhongOnline.pdb
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\obj\Debug\DatPhongOnline.dll
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\obj\Debug\DatPhongOnline.pdb
+D:\QLKSNet\Đặt phòng Online\DatPhongOnline\DatPhongOnline\obj\Debug\DatPhongOnline.csprojResolveAssemblyReference.cache

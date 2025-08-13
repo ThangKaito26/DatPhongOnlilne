@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi Tiết Phòng - The Grand Hotel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #fdfaf6;
+        }
+        .font-playfair {
+            font-family: 'Playfair Display', serif;
+        }
+        .btn-primary-hotel {
+            background-color: #c09a74;
+            color: white;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary-hotel:hover {
+            background-color: #a8805c;
+        }
+        .text-gold {
+            color: #c09a74;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (same as main page) -->
+    <header class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="DatPhong.html" class="font-playfair text-3xl font-bold text-gray-800">The Grand Hotel</a>
+            <nav class="hidden md:flex space-x-6 items-center">
+                <a href="DatPhong.html" class="text-gray-600 hover:text-gold transition-colors">Trang Chủ</a>
+                <a href="#" class="text-gray-600 hover:text-gold transition-colors">Phòng Nghỉ</a>
+                <a href="DatPhong.html#booking-form-section" class="text-gray-600 hover:text-gold transition-colors">Đặt Phòng</a>
+                <a href="#" class="text-gray-600 hover:text-gold transition-colors">Tiện Nghi</a>
+                <a href="#" class="text-gray-600 hover:text-gold transition-colors">Liên Hệ</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Room Details Section -->
+    <div class="container mx-auto px-6 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Room Images Gallery -->
+            <div class="space-y-4">
+                <div class="main-image rounded-lg overflow-hidden">
+                    <img src="" alt="" class="w-full h-96 object-cover" id="mainImage">
+                </div>
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="thumbnail cursor-pointer rounded-lg overflow-hidden">
+                        <img src="" alt="" class="w-full h-24 object-cover hover:opacity-75 transition-opacity">
+                    </div>
+                    <!-- More thumbnails will be added dynamically -->
+                </div>
+            </div>
+
+            <!-- Room Information -->
+            <div class="space-y-6">
+                <h1 class="font-playfair text-4xl font-bold text-gray-800" id="roomTitle"></h1>
+                <div class="flex items-center space-x-4">
+                    <span class="text-2xl font-bold text-gold" id="roomPrice"></span>
+                    <span class="text-gray-600">/đêm</span>
+                </div>
+
+                <!-- Room Features -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Tiện nghi phòng</h2>
+                    <div class="grid grid-cols-2 gap-4" id="roomFeatures">
+                        <!-- Features will be added dynamically -->
+                    </div>
+                </div>
+
+                <!-- Room Description -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Mô tả</h2>
+                    <p class="text-gray-600" id="roomDescription"></p>
+                </div>
+
+                <!-- Room Specifications -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-gray-800">Thông số phòng</h2>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-ruler-combined text-gold"></i>
+                            <span class="text-gray-600" id="roomSize"></span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-user-friends text-gold"></i>
+                            <span class="text-gray-600" id="roomCapacity"></span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-bed text-gold"></i>
+                            <span class="text-gray-600" id="bedType"></span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-mountain text-gold"></i>
+                            <span class="text-gray-600" id="roomView"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Button -->
+                <a href="DatPhong.html#booking-form-section" class="inline-block w-full btn-primary-hotel text-center py-4 rounded-lg text-lg font-semibold">
+                    Đặt Phòng Ngay
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Similar Rooms Section -->
+    <section class="bg-gray-50 py-12">
+        <div class="container mx-auto px-6">
+            <h2 class="font-playfair text-3xl font-bold text-center text-gray-800 mb-8">Phòng Tương Tự</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="similarRooms">
+                <!-- Similar rooms will be added dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Room data object
+        const roomData = {
+            'deluxe': {
+                title: 'Phòng Deluxe',
+                price: '2,500,000 VNĐ',
+                description: 'Phòng Deluxe của chúng tôi mang đến không gian sang trọng và tiện nghi với diện tích rộng rãi. Tận hưởng tầm nhìn tuyệt đẹp ra thành phố qua cửa sổ lớn, cùng nội thất cao cấp và thiết kế hiện đại.',
+                size: '40m²',
+                capacity: '2 người lớn',
+                bedType: '1 giường King size',
+                view: 'View thành phố',
+                features: [
+                    'TV màn hình phẳng',
+                    'Mini bar',
+                    'Két an toàn',
+                    'Máy pha cà phê',
+                    'Phòng tắm sang trọng',
+                    'Wifi tốc độ cao',
+                    'Điều hòa',
+                    'Dịch vụ phòng 24/7'
+                ],
+                images: [
+                    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1590490359854-dfba19688279?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3'
+                ]
+            },
+            'suite': {
+                title: 'Phòng Suite Hạng Sang',
+                price: '5,000,000 VNĐ',
+                description: 'Phòng Suite Hạng Sang là đỉnh cao của sự xa hoa với không gian rộng lớn, thiết kế sang trọng và dịch vụ quản gia riêng. Tận hưởng tầm nhìn panorama, phòng khách riêng biệt và phòng tắm với bồn jacuzzi.',
+                size: '80m²',
+                capacity: '2 người lớn, 2 trẻ em',
+                bedType: '1 giường King size + 1 sofa bed',
+                view: 'View panorama',
+                features: [
+                    'Phòng khách riêng',
+                    'Bồn tắm jacuzzi',
+                    'Quản gia riêng',
+                    'Mini bar cao cấp',
+                    'Phòng tắm sang trọng',
+                    'Wifi tốc độ cao',
+                    'Smart TV 65 inch',
+                    'Dịch vụ đưa đón sân bay'
+                ],
+                images: [
+                    'https://images.unsplash.com/photo-1590490359854-dfba19688279?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3'
+                ]
+            },
+            'family': {
+                title: 'Phòng Gia Đình Kết Nối',
+                price: '4,000,000 VNĐ',
+                description: 'Phòng Gia Đình Kết Nối là lựa chọn hoàn hảo cho các gia đình lớn hoặc nhóm bạn. Với hai phòng ngủ liền kề được kết nối bởi cửa thông nhau, mỗi phòng đều có phòng tắm riêng và khu vực sinh hoạt chung rộng rãi. Thiết kế thông minh tạo không gian riêng tư nhưng vẫn đảm bảo sự gắn kết.',
+                size: '85m²',
+                capacity: '4 người lớn, 2 trẻ em',
+                bedType: '2 giường King size + 2 giường phụ (theo yêu cầu)',
+                view: 'View thành phố hoặc vườn',
+                features: [
+                    'Hai phòng ngủ riêng biệt có cửa thông nhau',
+                    'Hai phòng tắm đầy đủ tiện nghi',
+                    'Khu vực sinh hoạt chung',
+                    'Smart TV trong mỗi phòng',
+                    'Mini bar và tủ lạnh',
+                    'Bàn làm việc',
+                    'Két an toàn điện tử',
+                    'Wifi tốc độ cao',
+                    'Điều hòa độc lập mỗi phòng',
+                    'Dịch vụ dọn phòng hai lần/ngày',
+                    'Đồ dùng trẻ em theo yêu cầu',
+                    'Dịch vụ phòng 24/7'
+                ],
+                images: [
+                    'https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1590490359854-dfba19688279?ixlib=rb-4.0.3',
+                    'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3'
+                ]
+            }
+        };
+
+        // Function to load room data
+        function loadRoomData(roomType) {
+            const room = roomData[roomType];
+            if (!room) return;
+
+            // Update room details
+            document.getElementById('roomTitle').textContent = room.title;
+            document.getElementById('roomPrice').textContent = room.price;
+            document.getElementById('roomDescription').textContent = room.description;
+            document.getElementById('roomSize').textContent = room.size;
+            document.getElementById('roomCapacity').textContent = room.capacity;
+            document.getElementById('bedType').textContent = room.bedType;
+            document.getElementById('roomView').textContent = room.view;
+
+            // Update main image
+            document.getElementById('mainImage').src = room.images[0];
+            document.getElementById('mainImage').alt = room.title;
+
+            // Update features
+            const featuresContainer = document.getElementById('roomFeatures');
+            featuresContainer.innerHTML = room.features.map(feature => `
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-check text-gold"></i>
+                    <span class="text-gray-600">${feature}</span>
+                </div>
+            `).join('');
+
+            // Update image gallery
+            const galleryContainer = document.querySelector('.grid.grid-cols-4');
+            galleryContainer.innerHTML = room.images.map((image, index) => `
+                <div class="thumbnail cursor-pointer rounded-lg overflow-hidden">
+                    <img src="${image}" alt="${room.title} - Ảnh ${index + 1}" 
+                         class="w-full h-24 object-cover hover:opacity-75 transition-opacity"
+                         onclick="updateMainImage('${image}', '${room.title} - Ảnh ${index + 1}')">
+                </div>
+            `).join('');
+
+            // Update similar rooms
+            const otherRooms = Object.entries(roomData)
+                .filter(([key]) => key !== roomType)
+                .slice(0, 2);
+            
+            const similarRoomsContainer = document.getElementById('similarRooms');
+            similarRoomsContainer.innerHTML = otherRooms.map(([key, room]) => `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <img src="${room.images[0]}" alt="${room.title}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="font-playfair text-xl font-semibold text-gray-800 mb-2">${room.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4">${room.capacity}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gold font-semibold">${room.price}/đêm</span>
+                            <a href="?type=${key}" class="text-sm font-semibold text-gold hover:underline">
+                                Xem chi tiết <i class="fas fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Function to update main image when clicking thumbnails
+        function updateMainImage(src, alt) {
+            const mainImage = document.getElementById('mainImage');
+            mainImage.src = src;
+            mainImage.alt = alt;
+        }
+
+        // Get room type from URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomType = urlParams.get('type') || 'deluxe';
+        loadRoomData(roomType);
+
+        // Add booking button functionality
+        const bookingButton = document.querySelector('a[href*="booking-form-section"]');
+        if (bookingButton) {
+            bookingButton.addEventListener('click', function(e) {
+                e.preventDefault();
+                const room = roomData[roomType];
+                const bookingUrl = `DatPhong.html#booking-form-section?room=${roomType}&price=${encodeURIComponent(room.price)}`;
+                window.location.href = bookingUrl;
+            });
+        }
+    </script>
+</body>
+</html> 

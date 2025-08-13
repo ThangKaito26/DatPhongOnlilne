@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hệ thống Quản lý Khách sạn - Lập Hóa Đơn</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 2rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: black !important;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 1) !important;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.3) !important;
+      border-color: #3182ce !important;
+    }
+
+    select.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    .invoice-table {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .invoice-table th,
+    .invoice-table td {
+      color: white;
+      padding: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .invoice-summary {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .payment-methods {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .payment-method-card {
+      flex: 1;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .payment-method-card.selected {
+      border-color: #3182ce;
+      background: rgba(49, 130, 206, 0.2);
+    }
+
+    .payment-method-card:hover {
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="flex items-center space-x-3 mb-8">
+      <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <i class="fas fa-hotel text-white text-xl"></i>
+      </div>
+      <span class="text-white font-bold text-xl">Hotel Manager</span>
+    </div>
+    <nav class="space-y-4">
+      <a href="QuanLyPhong.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-bed mr-3 w-6"></i>Quản lý Phòng
+      </a>
+      <a href="QuanLyKhachHang.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-users mr-3 w-6"></i>Quản lý Khách hàng
+      </a>
+      <a href="QuanLyCheckIn.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-in-alt mr-3 w-6"></i>Quản lý Check-in
+      </a>
+      <a href="QuanLyCheckOut.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Quản lý Check-out
+      </a>
+      <a href="QuanLyDichVu.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-concierge-bell mr-3 w-6"></i>Quản lý Dịch vụ
+      </a>
+      <a href="LapHoaDon.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-file-invoice mr-3 w-6"></i>Lập Hóa Đơn
+      </a>
+      <hr class="border-gray-600" />
+      <a href="DangNhap.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Đăng xuất
+      </a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    function InvoiceCreator() {
+      const [invoiceData, setInvoiceData] = React.useState({
+        bookingId: 'BK001',
+        customerName: 'Nguyễn Văn A',
+        roomNumber: '101',
+        checkInDate: '2024-03-15',
+        checkOutDate: '2024-03-17',
+        roomCharge: 2000000,
+        services: [
+          { id: 1, name: 'Giặt ủi', quantity: 2, price: 50000, total: 100000 },
+          { id: 2, name: 'Ăn sáng', quantity: 1, price: 100000, total: 100000 },
+          { id: 3, name: 'Spa', quantity: 1, price: 500000, total: 500000 }
+        ],
+        surcharge: 50000,
+        discount: 0,
+        paymentMethod: 'cash',
+        total: 0,
+        status: 'pending'
+      });
+
+      const [message, setMessage] = React.useState('');
+      const [isError, setIsError] = React.useState(false);
+      const [showSuccessModal, setShowSuccessModal] = React.useState(false);
+
+      React.useEffect(() => {
+        calculateTotal();
+      }, []);
+
+      const calculateTotal = () => {
+        const serviceTotal = invoiceData.services.reduce((sum, s) => sum + s.total, 0);
+        const subtotal = invoiceData.roomCharge + serviceTotal + invoiceData.surcharge;
+        const total = subtotal - invoiceData.discount;
+        setInvoiceData(prev => ({ ...prev, total }));
+      };
+
+      const handlePaymentMethodChange = (method) => {
+        setInvoiceData(prev => ({ ...prev, paymentMethod: method }));
+      };
+
+      const handleDiscountChange = (e) => {
+        const discount = Number(e.target.value) || 0;
+        setInvoiceData(prev => ({ ...prev, discount }));
+        calculateTotal();
+      };
+
+      const handlePayment = () => {
+        if (!invoiceData.paymentMethod) {
+          setMessage('Vui lòng chọn hình thức thanh toán');
+          setIsError(true);
+          return;
+        }
+
+        if (window.confirm('Xác nhận thanh toán hóa đơn?')) {
+          setInvoiceData(prev => ({ ...prev, status: 'paid' }));
+          setMessage('Thanh toán thành công!');
+          setIsError(false);
+          setShowSuccessModal(true);
+        }
+      };
+
+      const generatePDF = () => {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        // Header
+        doc.setFontSize(20);
+        doc.text('HÓA ĐƠN THANH TOÁN', 105, 20, { align: 'center' });
+        
+        // Customer Info
+        doc.setFontSize(12);
+        doc.text(`Mã đặt phòng: ${invoiceData.bookingId}`, 20, 40);
+        doc.text(`Khách hàng: ${invoiceData.customerName}`, 20, 50);
+        doc.text(`Phòng: ${invoiceData.roomNumber}`, 20, 60);
+        doc.text(`Check-in: ${invoiceData.checkInDate}`, 20, 70);
+        doc.text(`Check-out: ${invoiceData.checkOutDate}`, 20, 80);
+        
+        // Services
+        let y = 100;
+        doc.text('Chi tiết dịch vụ:', 20, y);
+        y += 10;
+        
+        invoiceData.services.forEach(service => {
+          doc.text(`${service.name} (${service.quantity}x${service.price.toLocaleString('vi-VN')}đ) = ${service.total.toLocaleString('vi-VN')}đ`, 30, y);
+          y += 10;
+        });
+        
+        // Summary
+        y += 10;
+        doc.text(`Tiền phòng: ${invoiceData.roomCharge.toLocaleString('vi-VN')}đ`, 20, y);
+        y += 10;
+        doc.text(`Phụ thu: ${invoiceData.surcharge.toLocaleString('vi-VN')}đ`, 20, y);
+        y += 10;
+        doc.text(`Giảm giá: ${invoiceData.discount.toLocaleString('vi-VN')}đ`, 20, y);
+        y += 10;
+        doc.setFontSize(14);
+        doc.text(`Tổng cộng: ${invoiceData.total.toLocaleString('vi-VN')}đ`, 20, y);
+        
+        // Footer
+        y += 20;
+        doc.setFontSize(12);
+        doc.text(`Phương thức thanh toán: ${
+          invoiceData.paymentMethod === 'cash' ? 'Tiền mặt' :
+          invoiceData.paymentMethod === 'card' ? 'Thẻ' : 'Chuyển khoản'
+        }`, 20, y);
+        
+        doc.save(`hoa-don-${invoiceData.bookingId}.pdf`);
+      };
+
+      return (
+        <div class="container-fluid">
+          <div class="glass-effect rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-2xl font-bold text-white">Lập Hóa Đơn</h2>
+              <div class="flex space-x-4">
+                <button 
+                  onClick={generatePDF}
+                  class="btn-gradient px-4 py-2 rounded-lg text-white flex items-center"
+                >
+                  <i class="fas fa-file-pdf mr-2"></i>
+                  Xuất PDF
+                </button>
+              </div>
+            </div>
+
+            {message && (
+              <div class={`${isError ? 'bg-red-500/20 border-red-500/50 text-red-100' : 'bg-green-500/20 border-green-500/50 text-green-100'} border p-4 rounded-xl mb-6`}>
+                <div class="flex items-center">
+                  <i class={`fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2`}></i>
+                  {message}
+                </div>
+              </div>
+            )}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div class="glass-effect rounded-xl p-4">
+                <h3 class="text-lg font-semibold text-white mb-4">Thông tin đặt phòng</h3>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-white text-sm mb-1">Mã đặt phòng</label>
+                    <input type="text" class="form-control" value={invoiceData.bookingId} readOnly />
+                  </div>
+                  <div>
+                    <label class="block text-white text-sm mb-1">Khách hàng</label>
+                    <input type="text" class="form-control" value={invoiceData.customerName} readOnly />
+                  </div>
+                  <div>
+                    <label class="block text-white text-sm mb-1">Phòng</label>
+                    <input type="text" class="form-control" value={invoiceData.roomNumber} readOnly />
+                  </div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-white text-sm mb-1">Check-in</label>
+                      <input type="text" class="form-control" value={invoiceData.checkInDate} readOnly />
+                    </div>
+                    <div>
+                      <label class="block text-white text-sm mb-1">Check-out</label>
+                      <input type="text" class="form-control" value={invoiceData.checkOutDate} readOnly />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="glass-effect rounded-xl p-4">
+                <h3 class="text-lg font-semibold text-white mb-4">Chi tiết thanh toán</h3>
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-white text-sm mb-1">Tiền phòng</label>
+                    <input type="text" class="form-control" value={invoiceData.roomCharge.toLocaleString('vi-VN') + 'đ'} readOnly />
+                  </div>
+                  <div>
+                    <label class="block text-white text-sm mb-1">Phụ thu</label>
+                    <input type="text" class="form-control" value={invoiceData.surcharge.toLocaleString('vi-VN') + 'đ'} readOnly />
+                  </div>
+                  <div>
+                    <label class="block text-white text-sm mb-1">Giảm giá</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      value={invoiceData.discount} 
+                      onChange={handleDiscountChange}
+                      min="0"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-white text-sm mb-1">Tổng cộng</label>
+                    <input 
+                      type="text" 
+                      class="form-control font-bold text-lg" 
+                      value={invoiceData.total.toLocaleString('vi-VN') + 'đ'} 
+                      readOnly 
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-effect rounded-xl p-4 mb-6">
+              <h3 class="text-lg font-semibold text-white mb-4">Dịch vụ đã sử dụng</h3>
+              <div class="invoice-table">
+                <table class="w-full">
+                  <thead>
+                    <tr>
+                      <th>Dịch vụ</th>
+                      <th>Số lượng</th>
+                      <th>Đơn giá</th>
+                      <th>Thành tiền</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {invoiceData.services.map(service => (
+                      <tr key={service.id}>
+                        <td>{service.name}</td>
+                        <td>{service.quantity}</td>
+                        <td>{service.price.toLocaleString('vi-VN')}đ</td>
+                        <td>{service.total.toLocaleString('vi-VN')}đ</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="glass-effect rounded-xl p-4">
+              <h3 class="text-lg font-semibold text-white mb-4">Phương thức thanh toán</h3>
+              <div class="payment-methods">
+                <div 
+                  class={`payment-method-card text-white text-center ${invoiceData.paymentMethod === 'cash' ? 'selected' : ''}`}
+                  onClick={() => handlePaymentMethodChange('cash')}
+                >
+                  <i class="fas fa-money-bill-wave text-2xl mb-2"></i>
+                  <div>Tiền mặt</div>
+                </div>
+                <div 
+                  class={`payment-method-card text-white text-center ${invoiceData.paymentMethod === 'card' ? 'selected' : ''}`}
+                  onClick={() => handlePaymentMethodChange('card')}
+                >
+                  <i class="fas fa-credit-card text-2xl mb-2"></i>
+                  <div>Thẻ</div>
+                </div>
+                <div 
+                  class={`payment-method-card text-white text-center ${invoiceData.paymentMethod === 'transfer' ? 'selected' : ''}`}
+                  onClick={() => handlePaymentMethodChange('transfer')}
+                >
+                  <i class="fas fa-exchange-alt text-2xl mb-2"></i>
+                  <div>Chuyển khoản</div>
+                </div>
+              </div>
+
+              <div class="flex justify-end mt-6">
+                <button
+                  onClick={handlePayment}
+                  disabled={invoiceData.status === 'paid'}
+                  class={`btn-gradient px-6 py-3 rounded-lg text-white flex items-center ${
+                    invoiceData.status === 'paid' ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  <i class="fas fa-check-circle mr-2"></i>
+                  {invoiceData.status === 'paid' ? 'Đã thanh toán' : 'Xác nhận thanh toán'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<InvoiceCreator />, document.getElementById('root'));
+  </script>
+</body>
+</html>

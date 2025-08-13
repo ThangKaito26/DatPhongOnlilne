@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Management System - Quên mật khẩu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .floating-animation {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .input-focus:focus {
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.3);
+      border-color: #3182ce;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <nav class="glass-effect fixed w-full top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+            <i class="fas fa-hotel text-white text-xl"></i>
+          </div>
+          <span class="text-white font-bold text-xl">Hotel Manager</span>
+        </div>
+        <div class="hidden md:flex space-x-8">
+          <a href="#" class="nav-link text-white hover:text-blue-200 transition-colors">Trang chủ</a>
+          <a href="#" class="nav-link text-white hover:text-blue-200 transition-colors">Giới thiệu</a>
+          <a href="#" class="nav-link text-white hover:text-blue-200 transition-colors">Dịch vụ</a>
+          <a href="#" class="nav-link text-white hover:text-blue-200 transition-colors">Liên hệ</a>
+        </div>
+        <div class="md:hidden">
+          <button class="text-white p-2">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function ForgotPasswordForm() {
+      const [email, setEmail] = React.useState('');
+      const [message, setMessage] = React.useState('');
+      const [isError, setIsError] = React.useState(false);
+      const [loading, setLoading] = React.useState(false);
+      const [step, setStep] = React.useState(1);
+      const [verificationCode, setVerificationCode] = React.useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setMessage('');
+        setIsError(false);
+
+        if (step === 1) {
+          setTimeout(() => {
+            if (!email) {
+              setMessage('Vui lòng nhập email');
+              setIsError(true);
+            } else if (!email.includes('@')) {
+              setMessage('Email không hợp lệ');
+              setIsError(true);
+            } else {
+              setMessage('Mã xác nhận đã được gửi đến email của bạn');
+              setIsError(false);
+              setStep(2);
+            }
+            setLoading(false);
+          }, 1500);
+        } else {
+          setTimeout(() => {
+            if (!verificationCode) {
+              setMessage('Vui lòng nhập mã xác nhận');
+              setIsError(true);
+            } else if (verificationCode.length !== 6) {
+              setMessage('Mã xác nhận không hợp lệ');
+              setIsError(true);
+            } else {
+              setMessage('Xác nhận thành công! Vui lòng kiểm tra email để đặt lại mật khẩu.');
+              setIsError(false);
+              setTimeout(() => {
+                window.location.href = 'DangNhap.html';
+              }, 2000);
+            }
+            setLoading(false);
+          }, 1500);
+        }
+      };
+
+      return (
+        <div class="min-h-screen flex items-center justify-center pt-20 px-4">
+          <div class="max-w-md w-full">
+            <div class="glass-effect rounded-2xl p-8 floating-animation">
+              <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <i class="fas fa-key text-white text-3xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-2">Quên mật khẩu</h2>
+                <p class="text-blue-200">
+                  {step === 1 ? 'Nhập email để lấy lại mật khẩu' : 'Nhập mã xác nhận'}
+                </p>
+              </div>
+
+              {message && (
+                <div class={`${isError ? 'bg-red-500/20 border-red-500/50 text-red-100' : 'bg-green-500/20 border-green-500/50 text-green-100'} border p-4 rounded-xl mb-6`}>
+                  <div class="flex items-center">
+                    <i class={`fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2`}></i>
+                    {message}
+                  </div>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} class="space-y-6">
+                {step === 1 ? (
+                  <div>
+                    <label class="block text-white font-medium mb-2">Email</label>
+                    <div class="relative">
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        class="w-full p-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 input-focus focus:outline-none"
+                        placeholder="Nhập email của bạn"
+                      />
+                      <i class="fas fa-envelope absolute right-4 top-4 text-white/60"></i>
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label class="block text-white font-medium mb-2">Mã xác nhận</label>
+                    <div class="relative">
+                      <input
+                        type="text"
+                        value={verificationCode}
+                        onChange={(e) => setVerificationCode(e.target.value)}
+                        class="w-full p-4 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/60 input-focus focus:outline-none"
+                        placeholder="Nhập mã xác nhận 6 số"
+                        maxLength="6"
+                      />
+                      <i class="fas fa-shield-alt absolute right-4 top-4 text-white/60"></i>
+                    </div>
+                    <p class="mt-2 text-sm text-blue-200">
+                      Mã xác nhận đã được gửi đến email {email}
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  class={`w-full btn-gradient text-white font-semibold py-4 px-6 rounded-xl flex items-center justify-center space-x-2 ${
+                    loading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-lg'
+                  }`}
+                >
+                  {loading ? (
+                    <>
+                      <i class="fas fa-circle-notch fa-spin"></i>
+                      <span>Đang xử lý...</span>
+                    </>
+                  ) : (
+                    <>
+                      <i class={`fas ${step === 1 ? 'fa-paper-plane' : 'fa-check'}`}></i>
+                      <span>{step === 1 ? 'Gửi mã xác nhận' : 'Xác nhận'}</span>
+                    </>
+                  )}
+                </button>
+
+                {step === 2 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep(1);
+                      setVerificationCode('');
+                      setMessage('');
+                    }}
+                    class="w-full mt-4 text-blue-300 hover:text-blue-200 transition-colors flex items-center justify-center space-x-2"
+                  >
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Quay lại</span>
+                  </button>
+                )}
+              </form>
+
+              <div class="mt-6 text-center space-y-2">
+                <a href="DangNhap.html" class="text-blue-300 hover:text-blue-200 transition-colors flex items-center justify-center">
+                  <i class="fas fa-sign-in-alt mr-2"></i>
+                  Quay lại đăng nhập
+                </a>
+                <div>
+                  <span class="text-white/80">Chưa có tài khoản? </span>
+                  <a href="DangKy.html" class="text-blue-300 font-semibold hover:text-blue-200 transition-colors">
+                    Đăng ký ngay
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<ForgotPasswordForm />, document.getElementById('root'));
+  </script>
+</body>
+</html>

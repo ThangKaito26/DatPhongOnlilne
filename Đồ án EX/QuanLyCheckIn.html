@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Management System - Quản lý Check-in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.18.9/babel.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a365d 0%, #2d3748 100%);
+      min-height: 100vh;
+    }
+
+    .glass-effect {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -2px;
+      left: 0;
+      background-color: #fff;
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, #3182ce 0%, #4299e1 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-gradient:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(49, 130, 206, 0.4);
+    }
+
+    .input-focus:focus {
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.3);
+      border-color: #3182ce;
+    }
+
+    .dataTables_wrapper {
+      padding: 1rem;
+      border-radius: 1rem;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    table.dataTable {
+      color: white;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_processing,
+    .dataTables_wrapper .dataTables_paginate {
+      color: white !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+      color: white !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+      background: rgba(49, 130, 206, 0.2) !important;
+      border: none !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+      background: rgba(49, 130, 206, 0.4) !important;
+      border: none !important;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.9) !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      color: black !important;
+    }
+
+    .form-control::placeholder {
+      color: rgba(0, 0, 0, 0.6) !important;
+    }
+
+    .form-control:focus {
+      background: rgba(255, 255, 255, 1) !important;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.3) !important;
+      border-color: #3182ce !important;
+    }
+
+    select.form-control {
+      background-color: white !important;
+      color: black !important;
+    }
+
+    select.form-control option {
+      background-color: white;
+      color: black;
+    }
+
+    .sidebar {
+      width: 250px;
+      position: fixed;
+      left: 0;
+      top: 0;
+      height: 100vh;
+      background: rgba(26, 32, 44, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 2rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .main-content {
+      margin-left: 250px;
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 768px) {
+      .table-responsive {
+        font-size: 14px;
+      }
+      .form-control {
+        font-size: 14px;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .main-content {
+        margin-left: 0;
+      }
+      .sidebar.active {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="flex items-center space-x-3 mb-8">
+      <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+        <i class="fas fa-hotel text-white text-xl"></i>
+      </div>
+      <span class="text-white font-bold text-xl">Hotel Manager</span>
+    </div>
+    <nav class="space-y-4">
+      <a href="QuanLyPhong.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-bed mr-3 w-6"></i>Quản lý Phòng
+      </a>
+      <a href="QuanLyKhachHang.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-users mr-3 w-6"></i>Quản lý Khách hàng
+      </a>
+      <a href="QuanLyCheckIn.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-in-alt mr-3 w-6"></i>Quản lý Check-in
+      </a>
+      <a href="QuanLyCheckOut.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Quản lý Check-out
+      </a>
+      <a href="QuanLyDichVu.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-concierge-bell mr-3 w-6"></i>Quản lý Dịch vụ
+      </a>
+      <a href="LapHoaDon.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-file-invoice mr-3 w-6"></i>Lập Hóa Đơn
+      </a>
+      <hr class="border-gray-600" />
+      <a href="DangNhap.html" class="nav-link flex items-center text-white hover:text-blue-200 transition-colors py-2">
+        <i class="fas fa-sign-out-alt mr-3 w-6"></i>Đăng xuất
+      </a>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    <div id="root"></div>
+  </div>
+
+  <script type="text/babel">
+    function CheckInManager() {
+      const [bookings, setBookings] = React.useState([
+        { id: 'BK001', name: 'Nguyen Van A', cccd: '123456789', phone: '0123456789', arrivalDate: '2025-06-02', roomType: 'Deluxe', roomNumber: '101' },
+        { id: 'BK002', name: 'Tran Thi B', cccd: '987654321', phone: '0987654321', arrivalDate: '2025-06-03', roomType: 'Standard', roomNumber: '201' },
+      ]);
+      const [searchTerm, setSearchTerm] = React.useState('');
+      const [filters, setFilters] = React.useState({
+        date: '',
+        name: '',
+        roomType: '',
+        roomNumber: ''
+      });
+      const [isEditing, setIsEditing] = React.useState(false);
+
+      const initialFormState = {
+        bookingId: 'BK' + String(Date.now()).slice(-6),
+        name: '',
+        cccd: '',
+        phone: '',
+        checkInDate: '',
+        roomNumber: '',
+        roomType: 'Deluxe'
+      };
+
+      const [checkInData, setCheckInData] = React.useState(initialFormState);
+      const [message, setMessage] = React.useState('');
+      const [isError, setIsError] = React.useState(false);
+      const [table, setTable] = React.useState(null);
+
+      // Danh sách phòng mẫu
+      const availableRooms = {
+        'Deluxe': ['101', '102', '103', '104', '105'],
+        'Standard': ['201', '202', '203', '204', '205']
+      };
+
+      React.useEffect(() => {
+        if (table) {
+          table.destroy();
+        }
+        setTable($('#bookingsTable').DataTable({
+          responsive: true,
+          language: {
+            search: "Tìm kiếm:",
+            lengthMenu: "Hiển thị _MENU_ dòng",
+            info: "Hiển thị _START_ đến _END_ của _TOTAL_ dòng",
+            infoEmpty: "Hiển thị 0 đến 0 của 0 dòng",
+            infoFiltered: "(lọc từ _MAX_ dòng)",
+            paginate: {
+              first: "Đầu",
+              last: "Cuối",
+              next: "Sau",
+              previous: "Trước"
+            }
+          }
+        }));
+      }, [bookings]);
+
+      React.useEffect(() => {
+        // Tự động cập nhật mã đặt phòng mới khi component được render
+        setCheckInData(prev => ({
+          ...prev,
+          bookingId: 'BK' + String(Date.now()).slice(-6)
+        }));
+      }, []);
+
+      const handleFilterChange = (field, value) => {
+        setFilters(prev => ({
+          ...prev,
+          [field]: value
+        }));
+      };
+
+      const filteredBookings = bookings.filter(booking => {
+        const matchesDate = !filters.date || booking.arrivalDate === filters.date;
+        const matchesName = !filters.name || booking.name.toLowerCase().includes(filters.name.toLowerCase());
+        const matchesRoomType = !filters.roomType || booking.roomType === filters.roomType;
+        const matchesRoomNumber = !filters.roomNumber || booking.roomNumber === filters.roomNumber;
+        const matchesSearch = !searchTerm || 
+          booking.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          booking.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          booking.cccd.includes(searchTerm) ||
+          booking.phone.includes(searchTerm);
+
+        return matchesDate && matchesName && matchesRoomType && matchesRoomNumber && matchesSearch;
+      });
+
+      const handleSearch = (e) => {
+        setSearchTerm(e.target.value);
+      };
+
+      const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setCheckInData(prev => {
+          const newData = { ...prev, [name]: value };
+          
+          // Tự động cập nhật danh sách phòng khi thay đổi loại phòng
+          if (name === 'roomType') {
+            newData.roomNumber = ''; // Reset room number when room type changes
+          }
+          
+          return newData;
+        });
+      };
+
+      const handleCheckIn = () => {
+        if (!checkInData.name || !checkInData.cccd || !checkInData.phone || 
+            !checkInData.checkInDate || !checkInData.roomNumber || !checkInData.roomType) {
+          setMessage('Vui lòng điền đầy đủ thông tin');
+          setIsError(true);
+          return;
+        }
+
+        if (!/^\d{9,12}$/.test(checkInData.cccd)) {
+          setMessage('CCCD phải là 9-12 chữ số');
+          setIsError(true);
+          return;
+        }
+
+        if (!/^\d{10}$/.test(checkInData.phone)) {
+          setMessage('Số điện thoại phải là 10 chữ số');
+          setIsError(true);
+          return;
+        }
+
+        const newBooking = {
+          id: checkInData.bookingId,
+          name: checkInData.name,
+          cccd: checkInData.cccd,
+          phone: checkInData.phone,
+          arrivalDate: checkInData.checkInDate,
+          roomType: checkInData.roomType,
+          roomNumber: checkInData.roomNumber,
+          status: 'Đã đặt'
+        };
+
+        if (window.confirm('Bạn có chắc chắn muốn xác nhận check-in?')) {
+          if (isEditing) {
+            // Cập nhật booking hiện có
+            setBookings(prevBookings => 
+              prevBookings.map(booking => 
+                booking.id === checkInData.bookingId ? newBooking : booking
+              )
+            );
+            setMessage('Cập nhật check-in thành công!');
+          } else {
+            // Thêm booking mới
+            setBookings(prevBookings => [...prevBookings, newBooking]);
+            setMessage('Thêm check-in mới thành công!');
+          }
+          
+          setIsError(false);
+          handleNewBooking(); // Reset form sau khi thêm/cập nhật
+
+          // Cập nhật lại DataTable
+          if (table) {
+            table.destroy();
+            setTimeout(() => {
+              const newTable = $('#bookingsTable').DataTable({
+                responsive: true,
+                language: {
+                  search: "Tìm kiếm:",
+                  lengthMenu: "Hiển thị _MENU_ dòng",
+                  info: "Hiển thị _START_ đến _END_ của _TOTAL_ dòng",
+                  infoEmpty: "Hiển thị 0 đến 0 của 0 dòng",
+                  infoFiltered: "(lọc từ _MAX_ dòng)",
+                  paginate: {
+                    first: "Đầu",
+                    last: "Cuối",
+                    next: "Sau",
+                    previous: "Trước"
+                  }
+                }
+              });
+              setTable(newTable);
+            }, 0);
+          }
+        }
+      };
+
+      const handleNewBooking = () => {
+        setIsEditing(false);
+        setCheckInData({
+          ...initialFormState,
+          bookingId: 'BK' + String(Date.now()).slice(-6)
+        });
+        setMessage('');
+        setIsError(false);
+      };
+
+      const handleDelete = (bookingId) => {
+        if (window.confirm('Bạn có chắc chắn muốn xóa check-in này?')) {
+          setBookings(prevBookings => prevBookings.filter(booking => booking.id !== bookingId));
+          setMessage('Xóa check-in thành công!');
+          setIsError(false);
+
+          // Cập nhật lại DataTable
+          if (table) {
+            table.destroy();
+            setTimeout(() => {
+              const newTable = $('#bookingsTable').DataTable({
+                responsive: true,
+                language: {
+                  search: "Tìm kiếm:",
+                  lengthMenu: "Hiển thị _MENU_ dòng",
+                  info: "Hiển thị _START_ đến _END_ của _TOTAL_ dòng",
+                  infoEmpty: "Hiển thị 0 đến 0 của 0 dòng",
+                  infoFiltered: "(lọc từ _MAX_ dòng)",
+                  paginate: {
+                    first: "Đầu",
+                    last: "Cuối",
+                    next: "Sau",
+                    previous: "Trước"
+                  }
+                }
+              });
+              setTable(newTable);
+            }, 0);
+          }
+        }
+      };
+
+      return (
+        <div class="container-fluid">
+          <div class="glass-effect rounded-2xl p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h2 class="text-2xl font-bold text-white">Quản lý Check-in</h2>
+              <div class="flex space-x-4">
+                <button 
+                  onClick={handleNewBooking}
+                  class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg text-white flex items-center transition-colors"
+                >
+                  <i class="fas fa-plus mr-2"></i>
+                  Thêm mới
+                </button>
+                <button class="btn-gradient px-4 py-2 rounded-lg text-white flex items-center">
+                  <i class="fas fa-download mr-2"></i>
+                  Xuất báo cáo
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-6">
+              <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="relative">
+                  <input
+                    type="date"
+                    class="form-control pl-10"
+                    placeholder="Lọc theo ngày đến"
+                    value={filters.date}
+                    onChange={(e) => handleFilterChange('date', e.target.value)}
+                  />
+                  <i class="fas fa-calendar absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                </div>
+                <div class="relative">
+                  <input
+                    type="text"
+                    class="form-control pl-10"
+                    placeholder="Lọc theo tên khách hàng"
+                    value={filters.name}
+                    onChange={(e) => handleFilterChange('name', e.target.value)}
+                  />
+                  <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                </div>
+                <div class="relative">
+                  <select
+                    class="form-control pl-10 text-black bg-white"
+                    value={filters.roomType}
+                    onChange={(e) => handleFilterChange('roomType', e.target.value)}
+                  >
+                    <option value="">Tất cả loại phòng</option>
+                    <option value="Deluxe">Deluxe</option>
+                    <option value="Standard">Standard</option>
+                  </select>
+                  <i class="fas fa-bed absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                </div>
+                <div class="relative">
+                  <select
+                    class="form-control pl-10 text-black bg-white"
+                    value={filters.roomNumber}
+                    onChange={(e) => handleFilterChange('roomNumber', e.target.value)}
+                  >
+                    <option value="">Tất cả số phòng</option>
+                    {Object.values(availableRooms).flat().map(room => (
+                      <option key={room} value={room}>{room}</option>
+                    ))}
+                  </select>
+                  <i class="fas fa-door-open absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive mb-6">
+              <table id="bookingsTable" class="table table-hover" style={{ width: '100%' }}>
+                <thead>
+                  <tr>
+                    <th>Mã đặt phòng</th>
+                    <th>Tên khách hàng</th>
+                    <th>CCCD</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày đến</th>
+                    <th>Loại phòng</th>
+                    <th>Số phòng</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredBookings.map((booking) => (
+                    <tr key={booking.id}>
+                      <td>{booking.id}</td>
+                      <td>{booking.name}</td>
+                      <td>{booking.cccd}</td>
+                      <td>{booking.phone}</td>
+                      <td>{booking.arrivalDate}</td>
+                      <td>{booking.roomType}</td>
+                      <td>{booking.roomNumber}</td>
+                      <td>
+                        <div class="flex space-x-2">
+                          <button 
+                            class="btn-gradient px-3 py-1 rounded text-white text-sm"
+                            onClick={() => {
+                              setIsEditing(true);
+                              setCheckInData({
+                                bookingId: booking.id,
+                                name: booking.name,
+                                cccd: booking.cccd,
+                                phone: booking.phone,
+                                checkInDate: booking.arrivalDate,
+                                roomType: booking.roomType,
+                                roomNumber: booking.roomNumber,
+                                status: 'Đã đặt'
+                              });
+                            }}
+                          >
+                            <i class="fas fa-edit mr-1"></i>
+                            Chỉnh sửa
+                          </button>
+                          <button 
+                            class="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-white text-sm transition-colors"
+                            onClick={() => handleDelete(booking.id)}
+                          >
+                            <i class="fas fa-trash-alt mr-1"></i>
+                            Xóa
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="glass-effect rounded-xl p-6">
+              <h3 class="text-xl font-semibold text-white mb-4">Thông tin Check-in</h3>
+              {message && (
+                <div class={`${isError ? 'bg-red-500/20 border-red-500/50 text-red-100' : 'bg-green-500/20 border-green-500/50 text-green-100'} border p-4 rounded-xl mb-6`}>
+                  <div class="flex items-center">
+                    <i class={`fas ${isError ? 'fa-exclamation-circle' : 'fa-check-circle'} mr-2`}></i>
+                    {message}
+                  </div>
+                </div>
+              )}
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-white font-medium mb-2">Mã đặt phòng</label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      name="bookingId"
+                      value={checkInData.bookingId}
+                      disabled
+                      class="form-control pl-10 bg-gray-100"
+                      placeholder="Mã tự động"
+                    />
+                    <i class="fas fa-bookmark absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">Tên khách hàng</label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      name="name"
+                      value={checkInData.name}
+                      onChange={handleInputChange}
+                      class="form-control pl-10"
+                      placeholder="Nhập tên khách hàng"
+                    />
+                    <i class="fas fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">CCCD</label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      name="cccd"
+                      value={checkInData.cccd}
+                      onChange={handleInputChange}
+                      class="form-control pl-10"
+                      placeholder="Nhập CCCD"
+                    />
+                    <i class="fas fa-id-card absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">Số điện thoại</label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      name="phone"
+                      value={checkInData.phone}
+                      onChange={handleInputChange}
+                      class="form-control pl-10"
+                      placeholder="Nhập số điện thoại"
+                    />
+                    <i class="fas fa-phone absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">Ngày check-in</label>
+                  <div class="relative">
+                    <input
+                      type="date"
+                      name="checkInDate"
+                      value={checkInData.checkInDate}
+                      onChange={handleInputChange}
+                      class="form-control pl-10"
+                    />
+                    <i class="fas fa-calendar absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">Loại phòng</label>
+                  <div class="relative">
+                    <select
+                      name="roomType"
+                      value={checkInData.roomType}
+                      onChange={handleInputChange}
+                      class="form-control pl-10 text-black bg-white"
+                    >
+                      <option value="Deluxe">Deluxe</option>
+                      <option value="Standard">Standard</option>
+                    </select>
+                    <i class="fas fa-bed absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-white font-medium mb-2">Số phòng</label>
+                  <div class="relative">
+                    <select
+                      name="roomNumber"
+                      value={checkInData.roomNumber}
+                      onChange={handleInputChange}
+                      class="form-control pl-10 text-black bg-white"
+                    >
+                      <option value="">Chọn số phòng</option>
+                      {availableRooms[checkInData.roomType]?.map(room => (
+                        <option key={room} value={room}>{room}</option>
+                      ))}
+                    </select>
+                    <i class="fas fa-door-open absolute left-4 top-1/2 transform -translate-y-1/2 text-blue-600"></i>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6 flex justify-end space-x-4">
+                <button
+                  type="button"
+                  onClick={handleNewBooking}
+                  class="px-6 py-2 rounded-lg text-white bg-gray-500 hover:bg-gray-600 transition-colors flex items-center"
+                >
+                  <i class="fas fa-times mr-2"></i>
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCheckIn}
+                  class="btn-gradient px-6 py-2 rounded-lg text-white flex items-center"
+                >
+                  <i class="fas fa-check mr-2"></i>
+                  {isEditing ? 'Cập nhật' : 'Xác nhận Check-in'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<CheckInManager />, document.getElementById('root'));
+  </script>
+</body>
+</html>

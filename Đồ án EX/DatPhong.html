@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt Phòng Khách Sạn Sang Trọng - The Grand Hotel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #fdfaf6; /* Màu nền kem nhẹ */
+    }
+    .font-playfair {
+      font-family: 'Playfair Display', serif;
+    }
+    .hero-bg {
+      background-image: url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); /* Thay bằng ảnh khách sạn của bạn */
+      background-size: cover;
+      background-position: center;
+    }
+    .btn-primary-hotel {
+      background-color: #c09a74; /* Màu vàng gold */
+      color: white;
+      transition: background-color 0.3s ease;
+    }
+    .btn-primary-hotel:hover {
+      background-color: #a8805c; /* Màu vàng gold đậm hơn khi hover */
+    }
+    .text-gold {
+      color: #c09a74;
+    }
+    .border-gold {
+      border-color: #c09a74;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 60px;
+      height: 3px;
+      background-color: #c09a74; /* Màu vàng gold */
+      margin: 8px auto 0;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.6;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="text-gray-700">
+
+  <!-- Header -->
+  <header class="bg-white shadow-lg sticky top-0 z-50">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+      <a href="#" class="font-playfair text-3xl font-bold text-gray-800">The Grand Hotel</a>
+      <nav class="hidden md:flex space-x-6 items-center">
+        <a href="#top" class="text-gray-600 hover:text-gold transition-colors scroll-to-top">Trang Chủ</a>
+        <a href="#booking-form-section" class="text-gray-600 hover:text-gold transition-colors">Đặt Phòng</a>
+        <a href="#rooms" class="text-gray-600 hover:text-gold transition-colors">Phòng Nghỉ</a>
+        <a href="#amenities" class="text-gray-600 hover:text-gold transition-colors">Tiện Nghi</a>
+        <a href="#contact" class="text-gray-600 hover:text-gold transition-colors">Liên Hệ</a>
+        <a href="#booking-form-section" class="btn-primary-hotel px-6 py-2 rounded-md font-semibold">Đặt Ngay</a>
+      </nav>
+      <button id="mobileMenuButton" class="md:hidden text-gray-700 focus:outline-none">
+        <i class="fas fa-bars text-2xl"></i>
+      </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-white shadow-lg">
+        <a href="#top" class="block px-6 py-3 text-gray-600 hover:bg-gray-100 hover:text-gold scroll-to-top">Trang Chủ</a>
+        <a href="#booking-form-section" class="block px-6 py-3 text-gray-600 hover:bg-gray-100 hover:text-gold">Đặt Phòng</a>
+        <a href="#rooms" class="block px-6 py-3 text-gray-600 hover:bg-gray-100 hover:text-gold">Phòng Nghỉ</a>
+        <a href="#amenities" class="block px-6 py-3 text-gray-600 hover:bg-gray-100 hover:text-gold">Tiện Nghi</a>
+        <a href="#contact" class="block px-6 py-3 text-gray-600 hover:bg-gray-100 hover:text-gold">Liên Hệ</a>
+        <a href="#booking-form-section" class="block px-6 py-3 text-white bg-gold hover:bg-gold-dark font-semibold text-center">Đặt Ngay</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-bg h-[calc(100vh-80px)] min-h-[500px] flex items-center justify-center text-white relative">
+    <div class="absolute inset-0 bg-black opacity-40"></div>
+    <div class="text-center z-10 p-6">
+      <h1 class="font-playfair text-5xl md:text-7xl font-bold mb-6">Trải Nghiệm Kỳ Nghỉ Đẳng Cấp</h1>
+      <p class="text-xl md:text-2xl mb-10 max-w-2xl mx-auto">Khám phá sự sang trọng và tiện nghi vượt trội tại The Grand Hotel, nơi mọi chi tiết được chăm chút tỉ mỉ.</p>
+      <a href="#booking-form-section" class="btn-primary-hotel px-10 py-4 rounded-lg text-lg font-semibold uppercase tracking-wider">
+        Đặt Phòng Ngay
+      </a>
+    </div>
+  </section>
+
+  <!-- About Hotel Section -->
+  <section class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-6">
+      <h2 class="font-playfair text-4xl font-bold text-center text-gray-800 mb-4 section-title">Về The Grand Hotel</h2>
+      <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Khám phá không gian sang trọng và đẳng cấp tại trung tâm thành phố, nơi hội tụ của sự tinh tế và phong cách sống thượng lưu.</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div class="space-y-6">
+          <div class="relative">
+            <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="The Grand Hotel Exterior" class="rounded-lg shadow-lg w-full">
+            <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="The Grand Hotel Interior" class="rounded-lg shadow-lg w-2/3 absolute -bottom-10 -right-10 border-8 border-white">
+          </div>
+        </div>
+        
+        <div class="space-y-6 md:pl-6">
+          <div>
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Di Sản Kiến Trúc</h3>
+            <p class="text-gray-600">Được xây dựng từ năm 1995, The Grand Hotel là biểu tượng của sự sang trọng và đẳng cấp. Với kiến trúc độc đáo kết hợp giữa phong cách cổ điển và hiện đại, khách sạn mang đến không gian nghỉ dưỡng tuyệt vời.</p>
+          </div>
+          
+          <div>
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Vị Trí Đắc Địa</h3>
+            <p class="text-gray-600">Tọa lạc tại trung tâm thành phố, The Grand Hotel là điểm đến lý tưởng cho cả khách du lịch và doanh nhân. Từ đây, quý khách có thể dễ dàng tiếp cận các địa điểm mua sắm, giải trí và văn phòng kinh doanh.</p>
+          </div>
+          
+          <div>
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Cam Kết Chất Lượng</h3>
+            <p class="text-gray-600">Với đội ngũ nhân viên chuyên nghiệp và tận tâm, chúng tôi cam kết mang đến cho quý khách những trải nghiệm lưu trú đáng nhớ với tiêu chuẩn phục vụ 5 sao quốc tế.</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 mt-8">
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gold mb-2">150+</div>
+              <p class="text-gray-600 text-sm">Phòng Nghỉ</p>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gold mb-2">4.8/5</div>
+              <p class="text-gray-600 text-sm">Đánh Giá</p>
+            </div>
+            <div class="text-center">
+              <div class="text-3xl font-bold text-gold mb-2">28+</div>
+              <p class="text-gray-600 text-sm">Năm Kinh Nghiệm</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking Form Section -->
+  <section id="booking-form-section" class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-6">
+      <h2 class="font-playfair text-4xl font-bold text-center text-gray-800 mb-4 section-title">Đặt Phòng Trực Tuyến</h2>
+      <p class="text-center text-gray-600 mb-12 max-w-xl mx-auto">Nhanh chóng và dễ dàng lựa chọn không gian nghỉ dưỡng hoàn hảo cho bạn và người thân.</p>
+      
+      <form action="#" method="POST" class="max-w-3xl mx-auto bg-gray-50 p-8 md:p-12 rounded-xl shadow-2xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Họ và Tên</label>
+            <input type="text" name="fullName" id="fullName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow" placeholder="Ví dụ: Nguyễn Văn A">
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ Email</label>
+            <input type="email" name="email" id="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow" placeholder="vidu@email.com">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Số Điện Thoại</label>
+            <input type="tel" name="phone" id="phone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow" placeholder="09xxxxxxxx">
+          </div>
+          <div>
+            <label for="roomType" class="block text-sm font-medium text-gray-700 mb-1">Loại Phòng</label>
+            <select name="roomType" id="roomType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow bg-white">
+              <option value="">Chọn loại phòng</option>
+              <option value="standard">Phòng Standard</option>
+              <option value="deluxe">Phòng Deluxe</option>
+              <option value="suite">Phòng Suite</option>
+              <option value="family">Phòng Gia Đình</option>
+              <option value="president">Phòng President</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <label for="checkInDate" class="block text-sm font-medium text-gray-700 mb-1">Ngày Nhận Phòng</label>
+            <input type="date" name="checkInDate" id="checkInDate" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow">
+          </div>
+          <div>
+            <label for="checkOutDate" class="block text-sm font-medium text-gray-700 mb-1">Ngày Trả Phòng</label>
+            <input type="date" name="checkOutDate" id="checkOutDate" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow">
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div>
+            <label for="numAdults" class="block text-sm font-medium text-gray-700 mb-1">Số Người</label>
+            <input type="number" name="numAdults" id="numAdults" min="1" value="1" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold transition-shadow">
+          </div>
+        </div>
+
+        <div>
+          <button type="submit" class="w-full btn-primary-hotel px-8 py-4 rounded-lg text-lg font-semibold uppercase tracking-wider hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
+            Gửi Yêu Cầu Đặt Phòng
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Rooms Preview Section -->
+  <section id="rooms" class="py-16 md:py-24 bg-fdfaf6">
+    <div class="container mx-auto px-6">
+      <h2 class="font-playfair text-4xl font-bold text-center text-gray-800 mb-4 section-title">Không Gian Nghỉ Dưỡng</h2>
+      <p class="text-center text-gray-600 mb-12 max-w-xl mx-auto">Mỗi phòng nghỉ tại The Grand Hotel là một tác phẩm nghệ thuật, kết hợp hài hòa giữa nét cổ điển và tiện nghi hiện đại.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Room Card 1 -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition-transform duration-300">
+          <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Phòng Deluxe" class="w-full h-64 object-cover">
+          <div class="p-6">
+            <h3 class="font-playfair text-2xl font-semibold text-gray-800 mb-2">Phòng Deluxe</h3>
+            <p class="text-gray-600 mb-4 text-sm">Không gian rộng rãi với cửa sổ lớn nhìn ra thành phố, trang bị đầy đủ tiện nghi cao cấp.</p>
+            <p class="text-lg font-semibold text-gold mb-1">Từ 2.500.000 VNĐ/đêm</p>
+            <div class="flex justify-between items-center mt-3">
+              <a href="ChiTietPhong.html?type=deluxe" class="text-sm font-semibold text-gold hover:underline">Xem chi tiết <i class="fas fa-arrow-right ml-1"></i></a>
+              <a href="#booking-form-section" class="btn-primary-hotel px-4 py-2 rounded-md text-sm font-semibold">Đặt ngay</a>
+            </div>
+          </div>
+        </div>
+        <!-- Room Card 2 -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition-transform duration-300">
+          <img src="https://images.unsplash.com/photo-1590490359854-dfba19688279?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Phòng Suite" class="w-full h-64 object-cover">
+          <div class="p-6">
+            <h3 class="font-playfair text-2xl font-semibold text-gray-800 mb-2">Phòng Suite Hạng Sang</h3>
+            <p class="text-gray-600 mb-4 text-sm">Trải nghiệm sự xa hoa tột đỉnh với phòng khách riêng, bồn tắm jacuzzi và dịch vụ quản gia.</p>
+            <p class="text-lg font-semibold text-gold mb-1">Từ 5.000.000 VNĐ/đêm</p>
+            <div class="flex justify-between items-center mt-3">
+              <a href="ChiTietPhong.html?type=suite" class="text-sm font-semibold text-gold hover:underline">Xem chi tiết <i class="fas fa-arrow-right ml-1"></i></a>
+              <a href="#booking-form-section" class="btn-primary-hotel px-4 py-2 rounded-md text-sm font-semibold">Đặt ngay</a>
+            </div>
+          </div>
+        </div>
+        <!-- Room Card 3 -->
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden transform hover:scale-105 transition-transform duration-300">
+          <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" alt="Phòng Gia Đình" class="w-full h-64 object-cover">
+          <div class="p-6">
+            <h3 class="font-playfair text-2xl font-semibold text-gray-800 mb-2">Phòng Gia Đình Kết Nối</h3>
+            <p class="text-gray-600 mb-4 text-sm">Không gian lý tưởng cho gia đình với hai phòng ngủ liền kề, phòng tắm riêng và khu vực sinh hoạt chung.</p>
+            <p class="text-lg font-semibold text-gold mb-1">Từ 4.000.000 VNĐ/đêm</p>
+            <div class="flex justify-between items-center mt-3">
+              <a href="ChiTietPhong.html?type=family" class="text-sm font-semibold text-gold hover:underline">Xem chi tiết <i class="fas fa-arrow-right ml-1"></i></a>
+              <a href="#booking-form-section" class="btn-primary-hotel px-4 py-2 rounded-md text-sm font-semibold">Đặt ngay</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Amenities Section -->
+  <section id="amenities" class="py-16 md:py-24 bg-white">
+    <div class="container mx-auto px-6">
+      <h2 class="font-playfair text-4xl font-bold text-center text-gray-800 mb-4 section-title">Dịch Vụ & Tiện Nghi</h2>
+      <p class="text-center text-gray-600 mb-12 max-w-xl mx-auto">Chúng tôi tự hào mang đến những dịch vụ đẳng cấp và tiện nghi hiện đại để mỗi khoảnh khắc của bạn đều trở nên đáng nhớ.</p>
+      
+      <!-- Main Amenities -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center mb-16">
+        <div class="p-6 bg-gray-50 rounded-xl hover:shadow-lg transition-shadow">
+          <i class="fas fa-wifi text-gold text-4xl mb-4"></i>
+          <h4 class="text-xl font-semibold text-gray-800 mb-2">Wifi Miễn Phí</h4>
+          <p class="text-gray-600 text-sm">Truy cập internet tốc độ cao mọi lúc mọi nơi trong khuôn viên khách sạn.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-xl hover:shadow-lg transition-shadow">
+          <i class="fas fa-utensils text-gold text-4xl mb-4"></i>
+          <h4 class="text-xl font-semibold text-gray-800 mb-2">Nhà Hàng Sang Trọng</h4>
+          <p class="text-gray-600 text-sm">Thưởng thức ẩm thực tinh tế với các món ăn Á - Âu đặc sắc.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-xl hover:shadow-lg transition-shadow">
+          <i class="fas fa-spa text-gold text-4xl mb-4"></i>
+          <h4 class="text-xl font-semibold text-gray-800 mb-2">Spa & Chăm Sóc Sức Khỏe</h4>
+          <p class="text-gray-600 text-sm">Thư giãn và tái tạo năng lượng với các liệu pháp spa chuyên nghiệp.</p>
+        </div>
+        <div class="p-6 bg-gray-50 rounded-xl hover:shadow-lg transition-shadow">
+          <i class="fas fa-swimming-pool text-gold text-4xl mb-4"></i>
+          <h4 class="text-xl font-semibold text-gray-800 mb-2">Hồ Bơi Ngoài Trời</h4>
+          <p class="text-gray-600 text-sm">Đắm mình trong làn nước mát và tận hưởng không gian thoáng đãng.</p>
+        </div>
+      </div>
+
+      <!-- Additional Amenities -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mt-12">
+        <!-- Wellness & Recreation -->
+        <div class="space-y-6">
+          <h3 class="font-playfair text-2xl font-bold text-gray-800 mb-4">Sức Khỏe & Giải Trí</h3>
+          <ul class="space-y-4">
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Phòng Gym Hiện Đại</h4>
+                <p class="text-gray-600 text-sm">Trang thiết bị tập luyện cao cấp, mở cửa 24/7</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Yoga & Meditation</h4>
+                <p class="text-gray-600 text-sm">Lớp học yoga và thiền định với giảng viên chuyên nghiệp</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Sân Tennis</h4>
+                <p class="text-gray-600 text-sm">Sân tennis tiêu chuẩn quốc tế với dịch vụ cho thuê dụng cụ</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Business Services -->
+        <div class="space-y-6">
+          <h3 class="font-playfair text-2xl font-bold text-gray-800 mb-4">Dịch Vụ Doanh Nhân</h3>
+          <ul class="space-y-4">
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Phòng Họp Đa Năng</h4>
+                <p class="text-gray-600 text-sm">Phòng họp được trang bị đầy đủ thiết bị hiện đại</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Dịch Vụ Thư Ký</h4>
+                <p class="text-gray-600 text-sm">Hỗ trợ in ấn, photocopy và các dịch vụ văn phòng</p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-3">
+              <i class="fas fa-check text-gold mt-1"></i>
+              <div>
+                <h4 class="font-semibold text-gray-800">Business Lounge</h4>
+                <p class="text-gray-600 text-sm">Không gian làm việc yên tĩnh với đồ uống miễn phí</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Additional Services -->
+      <div class="mt-16">
+        <h3 class="font-playfair text-2xl font-bold text-gray-800 mb-6 text-center">Dịch Vụ Bổ Sung</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-concierge-bell text-gold text-2xl"></i>
+            <span class="text-gray-700">Dịch vụ phòng 24/7</span>
+          </div>
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-car text-gold text-2xl"></i>
+            <span class="text-gray-700">Đưa đón sân bay</span>
+          </div>
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-glass-cheers text-gold text-2xl"></i>
+            <span class="text-gray-700">Bar & Lounge</span>
+          </div>
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-parking text-gold text-2xl"></i>
+            <span class="text-gray-700">Bãi đậu xe miễn phí</span>
+          </div>
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-child text-gold text-2xl"></i>
+            <span class="text-gray-700">Khu vui chơi trẻ em</span>
+          </div>
+          <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+            <i class="fas fa-luggage-cart text-gold text-2xl"></i>
+            <span class="text-gray-700">Dịch vụ hành lý</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-16 md:py-24 bg-gray-50">
+    <div class="container mx-auto px-6">
+      <h2 class="font-playfair text-4xl font-bold text-center text-gray-800 mb-4 section-title">Liên Hệ</h2>
+      <p class="text-center text-gray-600 mb-12 max-w-xl mx-auto">Chúng tôi luôn sẵn sàng hỗ trợ bạn 24/7. Hãy liên hệ với chúng tôi theo cách thuận tiện nhất.</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+        <!-- Contact Form -->
+        <div class="bg-white p-8 rounded-xl shadow-lg">
+          <h3 class="text-2xl font-semibold text-gray-800 mb-6">Gửi Tin Nhắn</h3>
+          <form class="space-y-6">
+            <div>
+              <label for="contact-name" class="block text-sm font-medium text-gray-700 mb-1">Họ và Tên</label>
+              <input type="text" id="contact-name" name="contact-name" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold" required>
+            </div>
+            <div>
+              <label for="contact-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <input type="email" id="contact-email" name="contact-email" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold" required>
+            </div>
+            <div>
+              <label for="contact-subject" class="block text-sm font-medium text-gray-700 mb-1">Chủ Đề</label>
+              <input type="text" id="contact-subject" name="contact-subject" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold" required>
+            </div>
+            <div>
+              <label for="contact-message" class="block text-sm font-medium text-gray-700 mb-1">Tin Nhắn</label>
+              <textarea id="contact-message" name="contact-message" rows="4" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-gold focus:border-gold" required></textarea>
+            </div>
+            <button type="submit" class="w-full btn-primary-hotel px-6 py-3 rounded-lg text-white font-semibold">
+              Gửi Tin Nhắn
+            </button>
+          </form>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="space-y-8">
+          <!-- Map -->
+          <div class="h-64 bg-gray-200 rounded-xl overflow-hidden">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.4241674197156!2d106.69845661533417!3d10.776485962165695!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752f385570472f%3A0x1787491df0ed8d6a!2sHo%20Chi%20Minh%20City%2C%20Vietnam!5e0!3m2!1sen!2s!4v1625647421544!5m2!1sen!2s" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+          </div>
+
+          <!-- Contact Details -->
+          <div class="bg-white p-8 rounded-xl shadow-lg space-y-6">
+            <div class="flex items-start space-x-4">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-gold bg-opacity-10 rounded-full flex items-center justify-center">
+                  <i class="fas fa-map-marker-alt text-gold text-xl"></i>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-lg font-semibold text-gray-800">Địa Chỉ</h4>
+                <p class="text-gray-600">123 Đường ABC, Quận XYZ<br>Thành phố Hồ Chí Minh, Việt Nam</p>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-4">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-gold bg-opacity-10 rounded-full flex items-center justify-center">
+                  <i class="fas fa-phone-alt text-gold text-xl"></i>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-lg font-semibold text-gray-800">Điện Thoại</h4>
+                <p class="text-gray-600">Đặt phòng: (+84) 28 3812 3456<br>Hỗ trợ: (+84) 28 3812 3457</p>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-4">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-gold bg-opacity-10 rounded-full flex items-center justify-center">
+                  <i class="fas fa-envelope text-gold text-xl"></i>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-lg font-semibold text-gray-800">Email</h4>
+                <p class="text-gray-600">booking@thegrandhotel.com.vn<br>info@thegrandhotel.com.vn</p>
+              </div>
+            </div>
+
+            <div class="flex items-start space-x-4">
+              <div class="flex-shrink-0">
+                <div class="w-12 h-12 bg-gold bg-opacity-10 rounded-full flex items-center justify-center">
+                  <i class="fas fa-clock text-gold text-xl"></i>
+                </div>
+              </div>
+              <div>
+                <h4 class="text-lg font-semibold text-gray-800">Giờ Làm Việc</h4>
+                <p class="text-gray-600">Lễ tân: 24/7<br>Nhà hàng: 6:00 - 22:00</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-gray-300 py-16">
+    <div class="container mx-auto px-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+        <div>
+          <h4 class="font-playfair text-2xl font-semibold text-white mb-4">The Grand Hotel</h4>
+          <p class="text-sm mb-4">Nơi sự sang trọng gặp gỡ sự thoải mái, mang đến cho bạn những trải nghiệm nghỉ dưỡng không thể nào quên.</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-facebook-f text-xl"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-youtube text-xl"></i></a>
+          </div>
+        </div>
+        <div>
+          <h5 class="text-lg font-semibold text-white mb-4">Liên Kết Nhanh</h5>
+          <ul class="space-y-2">
+            <li><a href="#" class="hover:text-gold transition-colors text-sm">Về Chúng Tôi</a></li>
+            <li><a href="#rooms" class="hover:text-gold transition-colors text-sm">Các Loại Phòng</a></li>
+            <li><a href="#" class="hover:text-gold transition-colors text-sm">Thư Viện Ảnh</a></li>
+            <li><a href="#" class="hover:text-gold transition-colors text-sm">Chính Sách</a></li>
+            <li><a href="#" class="hover:text-gold transition-colors text-sm">Liên Hệ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h5 class="text-lg font-semibold text-white mb-4">Thông Tin Liên Hệ</h5>
+          <ul class="space-y-3 text-sm">
+            <li class="flex items-start">
+              <i class="fas fa-map-marker-alt mt-1 mr-3 text-gold"></i>
+              <span>123 Đường ABC, Quận XYZ, Thành phố HCM</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-phone-alt mr-3 text-gold"></i>
+              <span>(+84) 28 3812 3456</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-envelope mr-3 text-gold"></i>
+              <span>contact@thegrandhotel.com.vn</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-12 border-t border-gray-700 pt-8 text-center text-sm">
+        <p>&copy; 2023 The Grand Hotel. Bảo lưu mọi quyền.</p>
+        <p>Thiết kế bởi Gemini Code Assist.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuButton && mobileMenu) {
+      mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // Scroll to top functionality
+    document.querySelectorAll('.scroll-to-top').forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+        // Close mobile menu if open
+        if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+          mobileMenu.classList.add('hidden');
+        }
+      });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                targetElement.scrollIntoView({
+                    behavior: 'smooth'
+                });
+                // Close mobile menu if open after clicking a link
+                if (!mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            }
+        });
+    });
+
+    // Set min date for check-in and check-out
+    const today = new Date().toISOString().split('T')[0];
+    const checkInDateInput = document.getElementById('checkInDate');
+    const checkOutDateInput = document.getElementById('checkOutDate');
+
+    if (checkInDateInput) {
+        checkInDateInput.setAttribute('min', today);
+        checkInDateInput.addEventListener('change', function() {
+            if (checkOutDateInput) {
+                checkOutDateInput.setAttribute('min', this.value);
+                if (checkOutDateInput.value && checkOutDateInput.value < this.value) {
+                    checkOutDateInput.value = this.value;
+                }
+            }
+        });
+    }
+    if (checkOutDateInput && checkInDateInput) {
+         checkOutDateInput.setAttribute('min', checkInDateInput.value || today);
+    }
+
+    // Add this to your existing JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const selectedRoom = urlParams.get('room');
+        const selectedPrice = urlParams.get('price');
+
+        // If room type is specified in URL, update the booking form
+        if (selectedRoom) {
+            const roomTypeSelect = document.getElementById('roomType');
+            if (roomTypeSelect) {
+                roomTypeSelect.value = selectedRoom;
+            }
+        }
+
+        // Handle room type change
+        const roomTypeSelect = document.getElementById('roomType');
+        if (roomTypeSelect) {
+            roomTypeSelect.addEventListener('change', function() {
+                updateRoomCapacity(this.value);
+            });
+        }
+
+        // Function to update room capacity based on room type
+        function updateRoomCapacity(roomType) {
+            const numAdults = document.getElementById('numAdults');
+            
+            switch(roomType) {
+                case 'deluxe':
+                    numAdults.max = '2';
+                    break;
+                case 'suite':
+                    numAdults.max = '2';
+                    break;
+                case 'family':
+                    numAdults.max = '4';
+                    break;
+                default:
+                    numAdults.max = '2';
+            }
+
+            // Adjust values if they exceed new maximums
+            if (parseInt(numAdults.value) > parseInt(numAdults.max)) {
+                numAdults.value = numAdults.max;
+            }
+        }
+
+        // Initialize capacity based on default room type
+        updateRoomCapacity(roomTypeSelect.value);
+    });
+
+  </script>
+
+</body>
+</html>
